@@ -105,15 +105,18 @@ const FreelancerDashboard = () => {
     <section className="space-y-8 max-w-6xl mx-auto">
       {/* Welcome Banner */}
       <motion.div
-        className="rounded-xl bg-indigo-600 p-6 text-white"
+        className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 p-7 text-white shadow-lg shadow-indigo-500/20"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <h1 className="text-xl font-semibold mb-1">
+        {/* Decorative rings */}
+        <div className="absolute -right-10 -top-16 w-56 h-56 rounded-full border-[28px] border-white/10 pointer-events-none" />
+        <div className="absolute right-32 -bottom-20 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+        <h1 className="relative text-2xl font-bold mb-1">
           Welcome back, {user?.name?.split(" ")[0] ?? "there"}
         </h1>
-        <p className="text-indigo-200 text-sm">
+        <p className="relative text-indigo-100 text-sm">
           {gigs.length} active gigs and {recentJobs.length} jobs available to apply.
         </p>
       </motion.div>
@@ -143,9 +146,9 @@ const FreelancerDashboard = () => {
             variants={cardVariants}
             initial="hidden"
             animate="visible"
-            className="bg-white rounded-xl p-5 border border-slate-200"
+            className="bg-white rounded-2xl p-5 border border-slate-200 lift-card"
           >
-            <div className="mb-3">{stat.icon}</div>
+            <div className={`mb-3 w-10 h-10 rounded-xl flex items-center justify-center ${["bg-indigo-50 [&_svg]:text-indigo-500!", "bg-emerald-50 [&_svg]:text-emerald-500!", "bg-amber-50 [&_svg]:text-amber-500!", "bg-rose-50 [&_svg]:text-rose-500!"][i % 4]}`}>{stat.icon}</div>
             <p className="text-2xl font-semibold text-slate-800">{stat.value}</p>
             <p className="text-xs text-slate-500 mt-0.5">{stat.label}</p>
           </motion.div>
@@ -162,18 +165,18 @@ const FreelancerDashboard = () => {
         <button
           type="button"
           onClick={() => navigate("/freelancer/new-gig")}
-          className="flex items-center gap-3 bg-indigo-600 text-white p-4 rounded-xl hover:bg-indigo-700 transition cursor-pointer text-left"
+          className="group flex items-center gap-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-4 rounded-2xl shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/30 hover:-translate-y-0.5 transition-all cursor-pointer text-left"
         >
-          <FaPlus size={14} />
+          <span className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center transition-transform group-hover:rotate-90"><FaPlus size={14} /></span>
           <div>
             <p className="font-medium text-sm">Create New Gig</p>
-            <p className="text-slate-400 text-xs">Showcase your skills</p>
+            <p className="text-indigo-200 text-xs">Showcase your skills</p>
           </div>
         </button>
         <button
           type="button"
           onClick={() => navigate("/freelancer/browse-jobs")}
-          className="flex items-center gap-3 bg-white border border-slate-200 text-slate-700 p-4 rounded-xl hover:border-slate-300 hover:shadow-sm transition cursor-pointer text-left"
+          className="group flex items-center gap-3 bg-white border border-slate-200 text-slate-700 p-4 rounded-2xl lift-card cursor-pointer text-left"
         >
           <FaRocket className="text-slate-400" size={14} />
           <div>
@@ -186,7 +189,7 @@ const FreelancerDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Job Postings */}
         <motion.div
-          className="bg-white rounded-xl border border-slate-200 overflow-hidden"
+          className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35 }}
@@ -235,7 +238,7 @@ const FreelancerDashboard = () => {
 
         {/* My Gigs */}
         <motion.div
-          className="bg-white rounded-xl border border-slate-200 overflow-hidden"
+          className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}

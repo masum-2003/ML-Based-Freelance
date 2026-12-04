@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { FaBolt, FaCheckCircle, FaStar } from "react-icons/fa";
 import useAuth from "../hooks/useAuth";
 import useRole from "../hooks/useRole";
 
@@ -14,12 +15,123 @@ const heroItem = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
 };
 
+// Floating preview cards on the right side of the hero (decorative only)
+const floatAnim = (delay: number, distance = 10) => ({
+  animate: { y: [0, -distance, 0] },
+  transition: { duration: 5, repeat: Infinity, ease: "easeInOut" as const, delay },
+});
+
+function HeroPreview() {
+  return (
+    <div className="relative w-full max-w-md h-[460px] mx-auto select-none" aria-hidden="true">
+      {/* Main card: a project with incoming bids */}
+      <motion.div
+        initial={{ opacity: 0, y: 30, rotate: -2 }}
+        animate={{ opacity: 1, y: 0, rotate: -2 }}
+        transition={{ delay: 0.5, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute left-4 right-4 top-12"
+      >
+        <motion.div {...floatAnim(0, 8)} className="bg-white/95 backdrop-blur rounded-2xl shadow-2xl shadow-indigo-950/50 p-5 text-left">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-500">New Project</span>
+            <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">● Open</span>
+          </div>
+          <p className="font-bold text-slate-800">E-commerce Website Development</p>
+          <p className="text-xs text-slate-500 mt-1">৳15,000–৳25,000 · 15 days</p>
+          <div className="flex gap-1.5 mt-3">
+            {["React", "Node.js", "MongoDB"].map((s) => (
+              <span key={s} className="text-[10px] font-medium bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-md">{s}</span>
+            ))}
+          </div>
+          <div className="mt-4 pt-3 border-t border-slate-100 space-y-2.5">
+            {[
+              { n: "Freelancer A", bid: "৳18,000", d: "12 days", c: "from-indigo-500 to-violet-500" },
+              { n: "Freelancer B", bid: "৳22,000", d: "10 days", c: "from-amber-400 to-orange-500" },
+            ].map((b) => (
+              <div key={b.n} className="flex items-center gap-3">
+                <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${b.c} flex items-center justify-center text-white text-xs font-bold`}>
+                  {b.n.slice(-1)}
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs font-semibold text-slate-700">{b.n}</p>
+                  <p className="text-[10px] text-slate-400">Delivery in {b.d}</p>
+                </div>
+                <span className="text-sm font-bold text-slate-800">{b.bid}</span>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* Match score chip */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.9, duration: 0.6 }}
+        className="absolute -right-2 top-0"
+      >
+        <motion.div {...floatAnim(1, 12)} className="flex items-center gap-2 bg-gradient-to-r from-emerald-400 to-teal-500 text-white rounded-xl px-4 py-2.5 shadow-xl shadow-emerald-900/30">
+          <FaBolt size={12} />
+          <span className="text-sm font-bold">92% Match</span>
+        </motion.div>
+      </motion.div>
+
+      {/* Verified skill chip */}
+      <motion.div
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 1.1, duration: 0.6 }}
+        className="absolute -left-4 bottom-16"
+      >
+        <motion.div {...floatAnim(2, 10)} className="flex items-center gap-2.5 bg-white rounded-xl px-4 py-3 shadow-xl shadow-indigo-950/40">
+          <FaCheckCircle className="text-emerald-500" size={18} />
+          <div className="text-left">
+            <p className="text-xs font-bold text-slate-800">React skill verified</p>
+            <p className="text-[10px] text-slate-400">Test passed · 10/10</p>
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* Rating chip */}
+      <motion.div
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 1.3, duration: 0.6 }}
+        className="absolute right-0 bottom-4"
+      >
+        <motion.div {...floatAnim(3, 8)} className="flex items-center gap-1.5 bg-slate-900/80 backdrop-blur border border-white/10 rounded-xl px-4 py-2.5 shadow-xl">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <FaStar key={i} className="text-amber-400" size={11} />
+          ))}
+          <span className="text-xs font-semibold text-white ml-1">5.0 review</span>
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+}
+
 export default function Banner() {
   const { user } = useAuth();
   const { role } = useRole();
 
   return (
-    <div className="relative bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden">
+    <div className="relative bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-900 min-h-screen flex items-center px-4 md:px-10 pt-24 pb-20 overflow-hidden">
+      {/* Slowly drifting colour blobs */}
+      <motion.div
+        className="absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full bg-indigo-600/30 blur-3xl pointer-events-none"
+        animate={{ x: [0, 60, 0], y: [0, 40, 0] }}
+        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute -bottom-40 right-0 w-[520px] h-[520px] rounded-full bg-violet-600/25 blur-3xl pointer-events-none"
+        animate={{ x: [0, -50, 0], y: [0, -30, 0] }}
+        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute top-1/3 right-1/3 w-72 h-72 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"
+        animate={{ scale: [1, 1.2, 1] }}
+        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+      />
       {/* Decorative radial glow */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(79,70,229,0.25)_0%,_transparent_65%)] pointer-events-none" />
       {/* Subtle dot-grid pattern */}
@@ -29,8 +141,9 @@ export default function Banner() {
       />
 
       {/* Orchestrated entrance — one parent drives all children */}
+      <div className="relative w-full max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
       <motion.div
-        className="relative flex flex-col items-center"
+        className="relative flex flex-col items-center lg:items-start text-center lg:text-left"
         variants={heroContainer}
         initial="hidden"
         animate="visible"
@@ -47,11 +160,11 @@ export default function Banner() {
         {/* Heading */}
         <motion.h1
           variants={heroItem}
-          className="text-5xl md:text-7xl font-extrabold leading-tight text-white mb-6 max-w-4xl"
+          className="text-5xl md:text-6xl xl:text-7xl font-extrabold leading-[1.05] tracking-tight text-white mb-6 max-w-4xl"
         >
           Find the Right{" "}
-          <span className="text-amber-400">Talent</span>
-          ,<br className="hidden md:block" /> Right Now
+          <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 bg-clip-text text-transparent">Talent</span>,
+          <br /> Right Now
         </motion.h1>
 
         {/* Subtitle */}
@@ -114,7 +227,7 @@ export default function Banner() {
       {/* Bottom stats hint */}
         <motion.div
           variants={heroItem}
-          className="mt-16 flex flex-col sm:flex-row gap-8 text-center text-slate-400 text-sm"
+          className="mt-14 flex flex-col sm:flex-row gap-8 text-center lg:text-left text-slate-400 text-sm"
         >
           <div><span className="text-white font-bold text-lg">1,200+</span><br />Freelancers</div>
           <div className="hidden sm:block w-px bg-slate-700" />
@@ -123,6 +236,12 @@ export default function Banner() {
           <div><span className="text-white font-bold text-lg">99%</span><br />Satisfaction Rate</div>
         </motion.div>
       </motion.div>
+
+      {/* Feature preview, desktop only */}
+      <div className="hidden lg:block">
+        <HeroPreview />
+      </div>
+      </div>
 
       {/* Scroll indicator — gentle infinite nudge */}
       <motion.div

@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import AuthHighlights from "../components/AuthHighlights";
 import { motion } from "framer-motion";
 import useAuth from "../hooks/useAuth";
 import { Link } from "react-router-dom";
@@ -69,7 +70,9 @@ export default function SignUp() {
   return (
     <div className="min-h-screen flex">
       {/* Left decorative panel */}
-      <div className="hidden md:flex w-1/2 bg-gradient-to-br from-indigo-600 to-indigo-900 flex-col items-center justify-center p-12 text-white relative overflow-hidden">
+      <div className="hidden md:flex w-1/2 bg-gradient-to-br from-indigo-600 via-violet-700 to-indigo-950 flex-col items-center justify-center p-12 text-white relative overflow-hidden">
+        <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-amber-400/20 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-indigo-400/20 blur-3xl pointer-events-none" />
         <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
         <div className="relative z-10 text-center">
           <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-6">
@@ -77,6 +80,7 @@ export default function SignUp() {
           </div>
           <h2 className="text-3xl font-extrabold mb-4">Join thousands of<br />professionals</h2>
           <p className="text-indigo-200 text-sm max-w-xs mx-auto">Start your journey as a freelancer or hire top talent — all in one place.</p>
+          <AuthHighlights />
         </div>
       </div>
 

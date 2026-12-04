@@ -63,7 +63,8 @@ const StatsCounter = () => {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(99,102,241,0.15)_0%,_transparent_60%)] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto text-center relative">
-        <h2 className="text-3xl font-bold text-white mb-3">Our Growing Impact</h2>
+        <span className="section-eyebrow !bg-white/10 !text-indigo-200 !border-white/10">Live numbers</span>
+        <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">Our Growing Impact</h2>
         <p className="text-slate-400 mb-14 max-w-xl mx-auto">
           A growing community of professionals, clients, and dreamers.
         </p>
@@ -77,9 +78,9 @@ const StatsCounter = () => {
               whileInView="visible"
               viewport={{ once: true, amount: 0.15 }}
               variants={fadeUp}
-              className="bg-white/[0.06] border border-white/[0.08] rounded-xl p-6 text-center"
+              className="bg-white/[0.06] border border-white/[0.08] rounded-2xl p-6 text-center backdrop-blur-sm transition-all duration-300 hover:bg-white/[0.1] hover:-translate-y-1 hover:border-amber-400/30"
             >
-              <div className="text-4xl md:text-5xl font-extrabold text-amber-400 mb-2">
+              <div className="text-4xl md:text-5xl font-extrabold bg-gradient-to-b from-amber-300 to-orange-400 bg-clip-text text-transparent mb-2">
                 {inView && (
                   <CountUp
                     start={0}

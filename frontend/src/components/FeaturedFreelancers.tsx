@@ -64,7 +64,8 @@ const FeaturedFreelancers = () => {
     <section className="bg-slate-50">
       <div className="max-w-7xl mx-auto py-24 px-4 md:px-12">
         <div className="max-w-7xl mx-auto mb-10">
-          <h2 className="text-3xl font-bold text-slate-900 mb-2">Featured Freelancers</h2>
+          <span className="section-eyebrow">Top talent</span>
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">Featured Freelancers</h2>
           <p className="text-slate-500 max-w-lg">
             Handpicked professionals with top-tier gigs to supercharge your project.
           </p>
@@ -87,20 +88,21 @@ const FeaturedFreelancers = () => {
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.1 }}
                 variants={cardVariants}
-                className="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-md hover:border-slate-300 transition-all"
+                className="group bg-white rounded-2xl border border-slate-200 overflow-hidden lift-card"
               >
-                <div className="overflow-hidden">
+                <div className="relative overflow-hidden">
                   <img
                     src={freelancer.gigImage}
                     alt={freelancer.name}
-                    className="w-full h-48 object-cover"
+                    className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-110"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 </div>
                 <div className="p-5">
                   <h3 className="text-sm font-semibold text-slate-900">{freelancer.name}</h3>
                   <p className="text-sm text-indigo-500 font-medium mt-0.5">{freelancer.role}</p>
                   <div className="mt-4 pt-3 border-t border-slate-100">
-                    <span className="text-xs text-slate-400 hover:text-indigo-500 transition-colors">View profile →</span>
+                    <span className="text-xs font-medium text-slate-400 group-hover:text-indigo-500 transition-colors">View profile <span className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
                   </div>
                 </div>
               </motion.div>

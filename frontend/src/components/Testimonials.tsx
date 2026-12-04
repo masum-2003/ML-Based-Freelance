@@ -28,7 +28,8 @@ const Testimonials = () => {
     <section className="bg-white py-24 px-6 md:px-16">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-slate-900 mb-3">
+          <span className="section-eyebrow">Testimonials</span>
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">
             What Freelancers Are Saying
           </h2>
           <p className="text-slate-500 max-w-md mx-auto">
@@ -49,14 +50,16 @@ const Testimonials = () => {
         >
           {testimonials.map((t, i) => (
             <SwiperSlide key={i}>
-              <div className="bg-white border border-slate-200 rounded-xl p-6 text-left hover:shadow-sm transition-shadow mb-10">
+              <div className="relative bg-gradient-to-br from-white to-indigo-50/40 border border-slate-200 rounded-2xl p-6 text-left lift-card mb-10 mt-2">
+                <span className="absolute top-3 right-5 text-6xl leading-none font-serif text-indigo-100 select-none" aria-hidden="true">"</span>
                 <div className="flex items-center gap-3 mb-4">
-                  <img src={t.photo} alt={t.name} className="w-10 h-10 rounded-full object-cover" />
+                  <img src={t.photo} alt={t.name} className="w-11 h-11 rounded-full object-cover ring-2 ring-indigo-100" />
                   <div>
                     <h4 className="font-semibold text-slate-900 text-sm">{t.name}</h4>
                     <p className="text-xs text-slate-400">{t.role}</p>
                   </div>
                 </div>
+                <div className="flex gap-0.5 mb-2 text-amber-400 text-xs" aria-label="5 stars">★★★★★</div>
                 <p className="text-slate-600 text-sm leading-relaxed">"{t.review}"</p>
               </div>
             </SwiperSlide>

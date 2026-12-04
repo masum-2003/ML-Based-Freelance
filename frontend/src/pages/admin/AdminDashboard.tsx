@@ -123,13 +123,16 @@ const AdminDashboard = () => {
     <div className="space-y-8 max-w-6xl mx-auto">
       {/* Welcome Banner */}
       <motion.div
-        className="rounded-xl bg-indigo-600 p-6 text-white"
+        className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 p-7 text-white shadow-lg shadow-indigo-500/20"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <h1 className="text-xl font-semibold mb-1">Welcome back, {user?.name?.split(" ")[0] ?? "Admin"}</h1>
-        <p className="text-indigo-200 text-sm">
+        {/* Decorative rings */}
+        <div className="absolute -right-10 -top-16 w-56 h-56 rounded-full border-[28px] border-white/10 pointer-events-none" />
+        <div className="absolute right-32 -bottom-20 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+        <h1 className="relative text-2xl font-bold mb-1">Welcome back, {user?.name?.split(" ")[0] ?? "Admin"}</h1>
+        <p className="relative text-indigo-100 text-sm">
           {totalUsers} users and {projects.length} projects on the platform.
         </p>
       </motion.div>
@@ -144,11 +147,11 @@ const AdminDashboard = () => {
             initial="hidden"
             animate="visible"
             onClick={stat.action}
-            className="bg-white rounded-xl p-5 cursor-pointer border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all"
+            className="group bg-white rounded-2xl p-5 cursor-pointer border border-slate-200 lift-card"
           >
             <div className="flex items-center justify-between mb-3">
-              {stat.icon}
-              <FaArrowRight className="text-slate-300" size={10} />
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${["bg-indigo-50 [&_svg]:text-indigo-500!", "bg-emerald-50 [&_svg]:text-emerald-500!", "bg-amber-50 [&_svg]:text-amber-500!", "bg-rose-50 [&_svg]:text-rose-500!"][i % 4]}`}>{stat.icon}</div>
+              <FaArrowRight className="text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-indigo-400" size={10} />
             </div>
             <p className="text-2xl font-semibold text-slate-800">{stat.value}</p>
             <p className="text-xs text-slate-500 mt-0.5">{stat.label}</p>
@@ -168,7 +171,7 @@ const AdminDashboard = () => {
               initial="hidden"
               animate="visible"
               onClick={action.action}
-              className="bg-white border border-slate-200 rounded-xl p-4 cursor-pointer hover:border-slate-300 hover:shadow-sm transition-all group"
+              className="bg-white border border-slate-200 rounded-2xl p-4 cursor-pointer lift-card group"
             >
               <div className="mb-2">{action.icon}</div>
               <h3 className="font-medium text-slate-800 text-sm mb-0.5">{action.title}</h3>
@@ -183,7 +186,7 @@ const AdminDashboard = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
-        className="bg-white rounded-xl border border-slate-200 overflow-hidden"
+        className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm"
       >
         <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
           <h2 className="font-semibold text-slate-800 text-sm">Recent Projects</h2>
