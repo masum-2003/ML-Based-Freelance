@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { celebrate } from "../../lib/confetti";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaCheckCircle, FaClipboardCheck, FaEdit, FaTrash } from "react-icons/fa";
 import Swal from "sweetalert2";
@@ -141,6 +142,7 @@ const MySkills = () => {
         setVerified((prev) => [...prev, r.skill]);
         setNewSkill("");
         setNewLevel("Beginner");
+        celebrate();
         Swal.fire({
           icon: "success",
           title: "Test Passed!",
@@ -202,6 +204,19 @@ const MySkills = () => {
             Answer all {quiz.questions.length} questions. You need at least {quiz.passMark} correct answers to add{" "}
             <span className="font-semibold">{quiz.skill}</span> ({quiz.level}) to your skills.
           </p>
+          {/* Progress */}
+          <div className="mt-4 flex items-center gap-3">
+            <div className="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <motion.div
+                className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-amber-400"
+                animate={{ width: `${(Object.keys(answers).length / quiz.questions.length) * 100}%` }}
+                transition={{ type: "spring", stiffness: 120, damping: 20 }}
+              />
+            </div>
+            <span className="text-xs font-semibold text-slate-500 tabular-nums">
+              {Object.keys(answers).length}/{quiz.questions.length}
+            </span>
+          </div>
         </div>
 
         <ol className="space-y-5">

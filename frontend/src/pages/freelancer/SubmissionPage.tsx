@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { celebrate } from "../../lib/confetti";
 import { useForm } from "react-hook-form";
 import { motion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -103,6 +104,7 @@ const SubmissionPage = () => {
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
+      celebrate();
       Swal.fire({
         icon: "success",
         title: "Proposal Submitted!",

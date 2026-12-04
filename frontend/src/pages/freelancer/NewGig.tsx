@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import { celebrate } from "../../lib/confetti";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -46,6 +47,7 @@ const NewGig = () => {
       console.log("Gig submitted successfully:", response.data);
       reset();
       setThumbnailPreview(null);
+      celebrate();
       navigate("/freelancer/my-gigs");
     } catch (error) {
       const message =

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { celebrate } from "../../lib/confetti";
 import { useForm } from "react-hook-form";
 import { motion } from "framer-motion";
 import apiClient, { isAxiosError } from "../../lib/apiClient";
@@ -121,6 +122,7 @@ const PostJob = () => {
       });
       reset();
       loadPostedJobs();
+      celebrate();
       Swal.fire({
         icon: "success",
         title: "Job Posted!",

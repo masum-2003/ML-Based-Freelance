@@ -180,6 +180,79 @@ img.img-fallback {
   background: linear-gradient(135deg, var(--color-indigo-500), var(--color-violet-600));
 }
 
+/* ── Dashboard page animations (applies to every page inside the dashboard) ── */
+
+/* Lists, grids and table rows rise in one after another when they appear.
+   Elements animated by framer-motion carry an inline opacity style and are skipped. */
+.dash-main :is(.grid, ul, ol, tbody, form, .divide-y, .space-y-3, .space-y-4) > :not([style*="opacity"]) {
+  animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.dash-main :is(.grid, ul, ol, tbody, form, .divide-y, .space-y-3, .space-y-4) > :nth-child(2) { animation-delay: 0.05s; }
+.dash-main :is(.grid, ul, ol, tbody, form, .divide-y, .space-y-3, .space-y-4) > :nth-child(3) { animation-delay: 0.1s; }
+.dash-main :is(.grid, ul, ol, tbody, form, .divide-y, .space-y-3, .space-y-4) > :nth-child(4) { animation-delay: 0.15s; }
+.dash-main :is(.grid, ul, ol, tbody, form, .divide-y, .space-y-3, .space-y-4) > :nth-child(5) { animation-delay: 0.2s; }
+.dash-main :is(.grid, ul, ol, tbody, form, .divide-y, .space-y-3, .space-y-4) > :nth-child(6) { animation-delay: 0.25s; }
+.dash-main :is(.grid, ul, ol, tbody, form, .divide-y, .space-y-3, .space-y-4) > :nth-child(7) { animation-delay: 0.3s; }
+.dash-main :is(.grid, ul, ol, tbody, form, .divide-y, .space-y-3, .space-y-4) > :nth-child(8) { animation-delay: 0.35s; }
+.dash-main :is(.grid, ul, ol, tbody, form, .divide-y, .space-y-3, .space-y-4) > :nth-child(n + 9) { animation-delay: 0.4s; }
+@keyframes rise-in {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* White cards inside grids lift on hover (but not cards holding a form) */
+.dash-main .grid > :is(.bg-white):is(.rounded-lg, .rounded-xl, .rounded-2xl):not(:has(input, textarea, select)) {
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.dash-main .grid > :is(.bg-white):is(.rounded-lg, .rounded-xl, .rounded-2xl):not(:has(input, textarea, select)):hover {
+  translate: 0 -3px;
+  box-shadow: 0 16px 34px -14px rgba(12, 146, 132, 0.28);
+}
+
+/* Table rows highlight on hover */
+.dash-main tbody tr {
+  transition: background-color 0.2s ease;
+}
+.dash-main tbody tr:hover {
+  background-color: var(--color-indigo-50);
+}
+
+/* Buttons give a little "press" when clicked */
+.dash-main button {
+  transition-property: color, background-color, border-color, box-shadow, opacity, translate, scale, transform;
+  transition-duration: 0.2s;
+}
+.dash-main button:not(:disabled):active {
+  scale: 0.96;
+}
+
+/* Inputs: smooth focus */
+.dash-main :is(input, textarea, select) {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.dash-main :is(input, textarea, select):hover:not(:focus):not([readonly]) {
+  border-color: var(--color-indigo-300);
+}
+
+/* Shimmer sweep for cards (Wallet balance card) */
+.card-shine {
+  position: relative;
+  overflow: hidden;
+}
+.card-shine::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.18) 50%, transparent 60%);
+  transform: translateX(-60%);
+  animation: card-shine 5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes card-shine {
+  0% { transform: translateX(-60%); }
+  50%, 100% { transform: translateX(60%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
