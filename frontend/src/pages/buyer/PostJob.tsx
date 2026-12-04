@@ -1,7 +1,49 @@
+import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { motion } from "framer-motion";
 import apiClient, { isAxiosError } from "../../lib/apiClient";
 import Swal from "sweetalert2";
+import type { Proposal } from "../../types";
+
+interface PostedJob {
+  id: number;
+  title: string;
+  description: string | null;
+  budget_min: number | null;
+  budget_max: number | null;
+  deadline: string | null;
+  skills: string | null;
+}
+
+interface JobWithBids extends PostedJob {
+  bids: Proposal[];
+}
+
+const taka = (n: number) => `৳${n.toLocaleString()}`;
+
+const formatBudget = (job: PostedJob) => {
+  if (job.budget_min && job.budget_max) return `${taka(job.budget_min)}–${taka(job.budget_max)}`;
+  if (job.budget_max) return `Up to ${taka(job.budget_max)}`;
+  if (job.budget_min) return `From ${taka(job.budget_min)}`;
+  return "Not specified";
+};
+
+const formatDeadline = (deadline: string | null) => {
+  if (!deadline) return "No deadline";
+  const due = new Date(deadline);
+  if (Number.isNaN(due.getTime())) return deadline;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.ceil((due.getTime() - today.getTime()) / 86_400_000);
+  if (days < 0) return `${deadline} (passed)`;
+  return `${days} Day${days === 1 ? "" : "s"} (${deadline})`;
+};
+
+const statusStyle: Record<string, string> = {
+  accepted: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  rejected: "bg-red-50 text-red-600 border-red-200",
+  pending: "bg-amber-50 text-amber-700 border-amber-200",
+};
 
 interface PostJobFormValues {
   title: string;
@@ -22,6 +64,38 @@ const PostJob = () => {
     getValues,
     formState: { errors, isSubmitting },
   } = useForm<PostJobFormValues>();
+  const [postedJobs, setPostedJobs] = useState<JobWithBids[]>([]);
+  const [loadingJobs, setLoadingJobs] = useState(true);
+
+  const loadPostedJobs = useCallback(async () => {
+    const buyerId = localStorage.getItem("pg_user_id");
+    if (!buyerId) {
+      setLoadingJobs(false);
+      return;
+    }
+    try {
+      const res = await apiClient.get<PostedJob[]>(`/jobs/buyer/${buyerId}`);
+      const withBids = await Promise.all(
+        res.data.map(async (job) => {
+          try {
+            const bids = await apiClient.get<Proposal[]>(`/proposals/job/${job.id}`);
+            return { ...job, bids: bids.data };
+          } catch {
+            return { ...job, bids: [] };
+          }
+        })
+      );
+      setPostedJobs(withBids.sort((a, b) => b.id - a.id));
+    } catch (err) {
+      console.error("Failed to load posted jobs:", err);
+    } finally {
+      setLoadingJobs(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadPostedJobs();
+  }, [loadPostedJobs]);
 
   const onSubmit = async (data: PostJobFormValues) => {
     const buyerId = localStorage.getItem("pg_user_id");
@@ -46,6 +120,7 @@ const PostJob = () => {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
       });
       reset();
+      loadPostedJobs();
       Swal.fire({
         icon: "success",
         title: "Job Posted!",
@@ -63,6 +138,7 @@ const PostJob = () => {
   };
 
   return (
+    <div className="pb-10">
     <motion.div
       className="bg-white p-8 rounded-xl shadow-lg max-w-3xl mx-auto mt-10"
       initial={{ opacity: 0, y: 30 }}
@@ -197,6 +273,73 @@ const PostJob = () => {
         </motion.button>
       </form>
     </motion.div>
+
+      {/* Posted projects and the bids freelancers have submitted on them */}
+      <section className="max-w-3xl mx-auto mt-10 space-y-5">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-800">Your Projects &amp; Bids</h2>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Freelancers see your project in Browse Jobs and submit their bids here.
+          </p>
+        </div>
+
+        {loadingJobs ? (
+          <p className="text-sm text-slate-400">Loading your projects…</p>
+        ) : postedJobs.length === 0 ? (
+          <p className="text-sm text-slate-400 bg-white rounded-xl border border-slate-200 p-6 text-center">
+            You haven't posted any project yet.
+          </p>
+        ) : (
+          postedJobs.map((job) => (
+            <div key={job.id} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="p-5 border-b border-slate-100">
+                <p className="text-xs font-semibold text-indigo-500 uppercase tracking-wide">Project</p>
+                <h3 className="text-lg font-semibold text-slate-800">{job.title}</h3>
+                <ul className="mt-3 space-y-1 text-sm text-slate-600">
+                  <li><span className="font-medium text-slate-700">Budget:</span> {formatBudget(job)}</li>
+                  <li><span className="font-medium text-slate-700">Deadline:</span> {formatDeadline(job.deadline)}</li>
+                  <li><span className="font-medium text-slate-700">Skills:</span> {job.skills || "—"}</li>
+                  <li><span className="font-medium text-slate-700">Description:</span> {job.description || "—"}</li>
+                </ul>
+              </div>
+
+              <div className="p-5 bg-slate-50/60">
+                <p className="text-sm font-semibold text-slate-700 mb-3">
+                  Bids ({job.bids.length})
+                </p>
+                {job.bids.length === 0 ? (
+                  <p className="text-sm text-slate-400">No bids yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {job.bids.map((bid) => (
+                      <div key={bid.id} className="bg-white rounded-lg border border-slate-200 p-4">
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <span className="font-semibold text-slate-800">
+                            {bid.freelancer_name ?? `Freelancer #${bid.freelancer_id}`}
+                          </span>
+                          <span
+                            className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border ${
+                              statusStyle[bid.status] ?? statusStyle.pending
+                            }`}
+                          >
+                            {bid.status}
+                          </span>
+                        </div>
+                        <ul className="space-y-1 text-sm text-slate-600">
+                          <li><span className="font-medium text-slate-700">Bid Amount:</span> {taka(bid.bid_amount)}</li>
+                          <li><span className="font-medium text-slate-700">Delivery:</span> {bid.delivery_days} Day{bid.delivery_days === 1 ? "" : "s"}</li>
+                          <li className="whitespace-pre-line"><span className="font-medium text-slate-700">Proposal:</span> {bid.cover_letter}</li>
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </section>
+    </div>
   );
 };
 
