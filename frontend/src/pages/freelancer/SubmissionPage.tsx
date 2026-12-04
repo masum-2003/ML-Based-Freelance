@@ -1,8 +1,40 @@
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { motion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import apiClient, { isAxiosError } from "../../lib/apiClient";
 import Swal from "sweetalert2";
+import type { Proposal } from "../../types";
+
+interface JobDetails {
+  id: number;
+  title: string;
+  description: string | null;
+  budget_min: number | null;
+  budget_max: number | null;
+  deadline: string | null;
+  skills: string | null;
+}
+
+const taka = (n: number) => `৳${Math.round(n).toLocaleString()}`;
+
+const formatBudget = (job: JobDetails) => {
+  if (job.budget_min && job.budget_max) return `${taka(job.budget_min)}–${taka(job.budget_max)}`;
+  if (job.budget_max) return `Up to ${taka(job.budget_max)}`;
+  if (job.budget_min) return `From ${taka(job.budget_min)}`;
+  return "Not specified";
+};
+
+const formatDeadline = (deadline: string | null) => {
+  if (!deadline) return "No deadline";
+  const due = new Date(deadline);
+  if (Number.isNaN(due.getTime())) return deadline;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.ceil((due.getTime() - today.getTime()) / 86_400_000);
+  if (days < 0) return `${deadline} (passed)`;
+  return `${days} Day${days === 1 ? "" : "s"} (${deadline})`;
+};
 
 interface ProposalFormValues {
   coverLetter: string;
@@ -20,6 +52,29 @@ const SubmissionPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { jobId, jobTitle } = (location.state as { jobId?: number; jobTitle?: string }) || {};
+  const myId = Number(localStorage.getItem("pg_user_id"));
+  const [job, setJob] = useState<JobDetails | null>(null);
+  const [bids, setBids] = useState<Proposal[]>([]);
+  const [loadingBids, setLoadingBids] = useState(true);
+
+  // Load the project and every bid already placed on it, so the freelancer
+  // can see the competition before submitting their own bid.
+  useEffect(() => {
+    if (!jobId) return;
+    apiClient
+      .get<JobDetails>(`/jobs/${jobId}`)
+      .then((res) => setJob(res.data))
+      .catch((err) => console.error("Failed to load job:", err));
+    apiClient
+      .get<Proposal[]>(`/proposals/job/${jobId}`)
+      .then((res) => setBids([...res.data].sort((a, b) => a.bid_amount - b.bid_amount)))
+      .catch((err) => console.error("Failed to load bids:", err))
+      .finally(() => setLoadingBids(false));
+  }, [jobId]);
+
+  const myBid = bids.find((b) => b.freelancer_id === myId);
+  const lowestBid = bids.length ? Math.min(...bids.map((b) => b.bid_amount)) : null;
+  const averageBid = bids.length ? bids.reduce((sum, b) => sum + b.bid_amount, 0) / bids.length : null;
 
   if (!jobId) {
     return (
@@ -66,8 +121,77 @@ const SubmissionPage = () => {
   };
 
   return (
+    <div className="max-w-3xl mx-auto mt-12 pb-10 space-y-6">
+      {/* Project being bid on */}
+      {job && (
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+          <p className="text-xs font-semibold text-indigo-500 uppercase tracking-wide">Project</p>
+          <h2 className="text-xl font-semibold text-slate-800">{job.title}</h2>
+          <ul className="mt-3 space-y-1 text-sm text-slate-600">
+            <li><span className="font-medium text-slate-700">Budget:</span> {formatBudget(job)}</li>
+            <li><span className="font-medium text-slate-700">Deadline:</span> {formatDeadline(job.deadline)}</li>
+            <li><span className="font-medium text-slate-700">Skills:</span> {job.skills || "—"}</li>
+            <li><span className="font-medium text-slate-700">Description:</span> {job.description || "—"}</li>
+          </ul>
+        </div>
+      )}
+
+      {/* Bids other freelancers have already placed */}
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+          <h2 className="text-lg font-semibold text-slate-800">Current Bids ({bids.length})</h2>
+          {lowestBid !== null && averageBid !== null && (
+            <p className="text-xs text-slate-500">
+              Lowest: <span className="font-semibold text-slate-700">{taka(lowestBid)}</span>
+              {" · "}Average: <span className="font-semibold text-slate-700">{taka(averageBid)}</span>
+            </p>
+          )}
+        </div>
+        {loadingBids ? (
+          <p className="text-sm text-slate-400">Loading bids…</p>
+        ) : bids.length === 0 ? (
+          <p className="text-sm text-slate-400">No bids yet. Be the first to bid on this project!</p>
+        ) : (
+          <div className="space-y-3">
+            {bids.map((bid) => {
+              const isMine = bid.freelancer_id === myId;
+              return (
+                <div
+                  key={bid.id}
+                  className={`rounded-lg border p-4 ${isMine ? "border-indigo-300 bg-indigo-50/50" : "border-slate-200"}`}
+                >
+                  <p className="font-semibold text-slate-800 mb-1.5">
+                    {bid.freelancer_name ?? `Freelancer #${bid.freelancer_id}`}
+                    {isMine && <span className="ml-2 text-xs font-medium text-indigo-600">(Your bid)</span>}
+                  </p>
+                  <ul className="space-y-1 text-sm text-slate-600">
+                    <li><span className="font-medium text-slate-700">Bid Amount:</span> {taka(bid.bid_amount)}</li>
+                    <li><span className="font-medium text-slate-700">Delivery:</span> {bid.delivery_days} Day{bid.delivery_days === 1 ? "" : "s"}</li>
+                    <li className="whitespace-pre-line"><span className="font-medium text-slate-700">Proposal:</span> {bid.cover_letter}</li>
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {myBid ? (
+        <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-6 text-center">
+          <p className="font-semibold text-indigo-700">You have already placed a bid on this project.</p>
+          <p className="text-sm text-slate-600 mt-1">
+            Your bid: {taka(myBid.bid_amount)} · {myBid.delivery_days} Days · Status: {myBid.status}
+          </p>
+          <button
+            onClick={() => navigate("/freelancer/browse-jobs")}
+            className="mt-4 bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 cursor-pointer"
+          >
+            Back to Browse Jobs
+          </button>
+        </div>
+      ) : (
     <motion.div
-      className="max-w-3xl mx-auto bg-white shadow-lg rounded-xl p-8 mt-12 space-y-6"
+      className="bg-white shadow-lg rounded-xl p-8 space-y-6"
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
@@ -133,7 +257,7 @@ const SubmissionPage = () => {
               valueAsNumber: true,
             })}
             className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            placeholder="e.g., 150"
+            placeholder={lowestBid !== null ? `Current lowest bid: ${taka(lowestBid)}` : "e.g., 18000"}
           />
           {errors.bidAmount && (
             <p className="text-red-500 text-sm mt-1">{errors.bidAmount.message}</p>
@@ -162,6 +286,8 @@ const SubmissionPage = () => {
         </motion.button>
       </form>
     </motion.div>
+      )}
+    </div>
   );
 };
 
