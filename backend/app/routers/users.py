@@ -6,6 +6,7 @@ from app.core.cloudinary import upload_image
 from app.core.dependencies import DbDep
 from app.repositories.user_repo import UserRepository
 from app.schemas.user import UserOut, UserUpdate
+from app.services import skill_service
 from app.services.user_service import UserService
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -56,6 +57,15 @@ def get_user(user_id: int, db: DbDep) -> UserOut:
 @router.put("/{user_id}", response_model=UserOut)
 def update_user(user_id: int, payload: UserUpdate, db: DbDep) -> UserOut:
     user = UserService.get_user_or_404(db, user_id)
+    if user.role == "freelancer" and payload.skills is not None:
+        # Freelancers can keep, re-level or remove skills here, but a new skill
+        # is only added by passing its test (POST /skills/quizzes/{skill}/submit).
+        new_skills = skill_service.skill_names(payload.skills) - skill_service.skill_names(user.skills)
+        if new_skills:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="To add a new skill, pass its skill test from the My Skills page.",
+            )
     updated = UserRepository.update(db, user, payload.model_dump(exclude_none=True))
     return UserOut.model_validate(updated)
 

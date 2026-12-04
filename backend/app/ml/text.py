@@ -46,6 +46,7 @@ def parse_skills(raw: str | None) -> list[str]:
         return []
     skills: list[str] = []
     for part in re.split(r"[,;|\n]", raw):
+        part = part.split(":")[0]  # drop a "Name:Level" suffix from the My Skills page
         skill = " ".join(part.strip().lower().split())
         if not skill:
             continue
