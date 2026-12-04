@@ -10,6 +10,6 @@
 }
 
 .custom-swiper-pagination .swiper-pagination-bullet-active {
-  background-color: #4F46E5;
+  background-color: var(--color-indigo-600);
   opacity: 1;
 }

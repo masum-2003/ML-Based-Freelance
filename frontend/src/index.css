@@ -1,4 +1,51 @@
 @import "tailwindcss";
+
+/*
+ * ── Colour theme ─────────────────────────────────────────────────────────────
+ * The components use Tailwind's indigo / violet / amber class names. Instead of
+ * editing hundreds of classes, those three scales are remapped here:
+ *   indigo-*  → teal   (main brand colour)
+ *   violet-*  → ocean blue (second colour, used in gradients)
+ *   amber-*   → coral  (accent: highlights, call-to-action buttons, stars)
+ * To try another palette, change only the values below.
+ */
+@theme {
+  --color-indigo-50: #effdfa;
+  --color-indigo-100: #cbfbf0;
+  --color-indigo-200: #98f5e1;
+  --color-indigo-300: #5ce8cf;
+  --color-indigo-400: #2bd2b9;
+  --color-indigo-500: #13b5a1;
+  --color-indigo-600: #0c9284;
+  --color-indigo-700: #0f746b;
+  --color-indigo-800: #115d57;
+  --color-indigo-900: #134d48;
+  --color-indigo-950: #042f2d;
+
+  --color-violet-50: #eff8ff;
+  --color-violet-100: #dbeefe;
+  --color-violet-200: #bfe1fe;
+  --color-violet-300: #93cefd;
+  --color-violet-400: #60b2fa;
+  --color-violet-500: #3b92f6;
+  --color-violet-600: #2574eb;
+  --color-violet-700: #1d5fd8;
+  --color-violet-800: #1e4daf;
+  --color-violet-900: #1e438a;
+  --color-violet-950: #172b54;
+
+  --color-amber-50: #fff4f1;
+  --color-amber-100: #ffe6df;
+  --color-amber-200: #ffd0c4;
+  --color-amber-300: #ffaf9a;
+  --color-amber-400: #ff8a6b;
+  --color-amber-500: #f8653f;
+  --color-amber-600: #e54a22;
+  --color-amber-700: #c03a18;
+  --color-amber-800: #9e3318;
+  --color-amber-900: #82301a;
+  --color-amber-950: #471508;
+}
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 body {
@@ -18,15 +65,125 @@ html {
   background: #F1F5F9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #4F46E5;
+  background: var(--color-indigo-600);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3730A3;
+  background: var(--color-indigo-800);
 }
 
 ::selection {
-  background: #EEF2FF;
-  color: #4F46E5;
+  background: var(--color-indigo-100);
+  color: var(--color-indigo-700);
 }
 
+
+/* ── Shared UI helpers ─────────────────────────────────────────────────── */
+
+/* Small pill label shown above section headings */
+.section-eyebrow {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-indigo-700);
+  background: var(--color-indigo-50);
+  border: 1px solid var(--color-indigo-100);
+}
+
+/* Pulsing dot inside the eyebrow label */
+.section-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 9999px;
+  background: var(--color-amber-500);
+  vertical-align: 1px;
+  animation: soft-pulse 2s ease-in-out infinite;
+}
+@keyframes soft-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.7); }
+}
+
+/* Light sweep across a button every few seconds */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: shine 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shine {
+  0% { transform: translateX(-120%); }
+  55%, 100% { transform: translateX(120%); }
+}
+
+/* Endless horizontal scroll (SkillsMarquee) */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 35s linear infinite;
+}
+.marquee-mask:hover .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Slowly moving gradient background */
+.gradient-pan {
+  background-size: 200% 200%;
+  animation: gradient-pan 10s ease infinite;
+}
+@keyframes gradient-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Card that lifts slightly with a soft indigo shadow on hover */
+.lift-card {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.lift-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-indigo-200);
+  box-shadow: 0 18px 40px -12px rgba(12, 146, 132, 0.22);
+}
+
+/* Consistent keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-indigo-500);
+  outline-offset: 2px;
+}
+
+/* Placeholder shown when an image fails to load (see main.tsx) */
+img.img-fallback {
+  object-fit: cover;
+  background: linear-gradient(135deg, var(--color-indigo-500), var(--color-violet-600));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

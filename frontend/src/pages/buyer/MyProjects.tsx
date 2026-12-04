@@ -134,7 +134,7 @@ const MyProjects = () => {
       inputPlaceholder: "Share a few words about working together (optional)",
       showCancelButton: true,
       confirmButtonText: "Submit Review",
-      confirmButtonColor: "#4f46e5",
+      confirmButtonColor: "#0c9284",
     });
     if (!isConfirmed) return;
     try {

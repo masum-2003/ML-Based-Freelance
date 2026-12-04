@@ -54,7 +54,8 @@ const WhyChooseUs = () => {
   return (
     <section className="py-20 px-4 md:px-10 bg-slate-50">
       <div className="max-w-6xl mx-auto mb-12">
-        <h2 className="text-3xl font-bold text-slate-900 mb-3 text-center">Why Choose CreativeHut?</h2>
+        <div className="text-center"><span className="section-eyebrow">Why us</span></div>
+        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3 text-center">Why Choose CreativeHut?</h2>
         <p className="text-slate-500 max-w-xl mx-auto text-center">
           More than a freelancing platform — your partner in progress.
         </p>
@@ -69,9 +70,10 @@ const WhyChooseUs = () => {
             whileInView="visible"
             viewport={{ once: true, amount: 0.15 }}
             variants={fadeIn}
-            className="bg-white rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md p-6 text-left transition-all"
+            className="group relative bg-white rounded-2xl border border-slate-200 p-6 text-left lift-card overflow-hidden"
           >
-            <div className={`w-10 h-10 mb-4 rounded-lg flex items-center justify-center ${item.iconBg}`}>
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-amber-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className={`w-12 h-12 mb-4 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 group-hover:-rotate-6 ${item.iconBg}`}>
               {item.icon}
             </div>
             <h3 className="text-sm font-semibold text-slate-800 mb-1.5">{item.title}</h3>

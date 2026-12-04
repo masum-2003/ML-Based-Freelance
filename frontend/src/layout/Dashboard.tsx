@@ -1,4 +1,4 @@
-import { Outlet, NavLink, Link, useNavigate, Navigate } from "react-router-dom";
+import { Outlet, NavLink, Link, useNavigate, Navigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -33,6 +33,7 @@ const Dashboard = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const { user, logout, loading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   if (loading) return <Loading />;
   if (!user) return <Navigate to="/login" replace />;
@@ -91,20 +92,28 @@ const Dashboard = () => {
     ? getImageUrl(user.profile_pic)
     : "/pro-pic.webp";
 
+  const greeting = (() => {
+    const h = new Date().getHours();
+    return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  })();
+  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-slate-50">
       {/* Sidebar */}
       <motion.aside
         animate={{ width: isSidebarOpen ? 260 : 72 }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
-        className="bg-slate-900 flex flex-col overflow-hidden shrink-0 shadow-xl relative"
+        className="bg-gradient-to-b from-slate-900 via-slate-900 to-indigo-950 flex flex-col overflow-hidden shrink-0 shadow-xl relative"
       >
+        {/* Soft glow behind the brand */}
+        <div className="absolute -top-20 -left-20 w-56 h-56 rounded-full bg-indigo-600/20 blur-3xl pointer-events-none" />
 
         {/* Brand + Toggle */}
-        <div className="flex items-center justify-between px-4 pt-5 pb-4">
+        <div className="relative flex items-center justify-between px-4 pt-5 pb-4">
           {isSidebarOpen && (
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-600/40">
                 <span className="text-white font-black text-sm">C</span>
               </div>
               <span className="text-lg font-bold text-white tracking-tight">CreativeHut</span>
@@ -119,12 +128,12 @@ const Dashboard = () => {
         </div>
 
         {/* User card */}
-        <div className={`mx-3 mb-4 rounded-xl overflow-hidden ${isSidebarOpen ? "bg-white/5 border border-white/[0.06] p-3" : "flex justify-center py-2"}`}>
+        <div className={`relative mx-3 mb-4 rounded-xl overflow-hidden ${isSidebarOpen ? "bg-white/5 border border-white/[0.06] p-3" : "flex justify-center py-2"}`}>
           <Link to={profileHref} className={`flex items-center gap-3 ${!isSidebarOpen ? "justify-center" : ""}`}>
             <img
               src={avatarSrc}
               alt={user.name}
-              className="w-9 h-9 rounded-lg object-cover shrink-0"
+              className="w-9 h-9 rounded-lg object-cover shrink-0 ring-2 ring-indigo-500/40"
             />
             {isSidebarOpen && (
               <div className="min-w-0">
@@ -165,7 +174,7 @@ const Dashboard = () => {
                 `flex items-center gap-3 py-2.5 rounded-lg transition-all text-sm relative group ${
                   isActive
                     ? "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white font-semibold shadow-lg shadow-indigo-600/20"
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                    : "text-slate-400 hover:text-white hover:bg-white/5 hover:translate-x-0.5"
                 } ${isSidebarOpen ? "px-3" : "justify-center"}`
               }
             >
@@ -197,10 +206,15 @@ const Dashboard = () => {
       {/* Content area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Topbar */}
-        <header className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-0 z-30">
-          <h1 className="text-lg font-semibold text-slate-800">
-            {roleName} Dashboard
-          </h1>
+        <header className="bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-6 py-3 flex items-center justify-between sticky top-0 z-30">
+          <div>
+            <h1 className="text-lg font-semibold text-slate-800 leading-tight">
+              {roleName} Dashboard
+            </h1>
+            <p className="text-xs text-slate-400">
+              {greeting}, {user.name.split(" ")[0]} · {today}
+            </p>
+          </div>
           <Link
             to={profileHref}
             className="flex items-center gap-2.5 hover:bg-slate-50 rounded-lg px-2.5 py-1.5 cursor-pointer transition-colors"
@@ -208,15 +222,16 @@ const Dashboard = () => {
             <img
               src={avatarSrc}
               alt={user.name}
-              className="w-8 h-8 rounded-full object-cover"
+              className="w-8 h-8 rounded-full object-cover ring-2 ring-indigo-100"
             />
             <span className="text-sm font-medium text-slate-700">{user.name}</span>
           </Link>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-6 overflow-y-auto">
+        <main className="flex-1 p-6 overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,_rgba(19,181,161,0.08)_0%,_transparent_55%)]">
           <motion.div
+            key={location.pathname}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}

@@ -54,13 +54,16 @@ const HowItWorks = () => {
   return (
     <section className="bg-white py-20 px-4 md:px-10">
       <div className="max-w-6xl mx-auto text-center mb-12">
-        <h2 className="text-3xl font-bold text-slate-900 mb-3">How It Works</h2>
+        <span className="section-eyebrow">Simple process</span>
+        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">How It Works</h2>
         <p className="text-slate-500 max-w-xl mx-auto">
           Whether you're a freelancer or a client — CreativeHut makes it simple.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
+      <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
+        {/* Dashed line joining the steps (desktop) */}
+        <div className="hidden lg:block absolute top-12 left-[12%] right-[12%] border-t-2 border-dashed border-indigo-100" />
         {steps.map((step, i) => (
           <motion.div
             key={step.id}
@@ -69,10 +72,10 @@ const HowItWorks = () => {
             whileInView="visible"
             viewport={{ once: true, amount: 0.15 }}
             variants={itemVariants}
-            className="relative bg-white rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md p-6 text-center transition-all"
+            className="relative bg-white rounded-2xl border border-slate-200 p-6 text-center lift-card"
           >
-            <span className="text-[11px] font-semibold text-slate-300 absolute top-4 right-4">{String(step.id).padStart(2, '0')}</span>
-            <div className={`w-12 h-12 mx-auto mb-4 rounded-xl flex items-center justify-center ${step.lightBg}`}>
+            <span className="absolute top-4 right-4 text-[11px] font-bold text-white bg-gradient-to-br from-indigo-500 to-violet-500 w-6 h-6 rounded-full flex items-center justify-center shadow-md shadow-indigo-500/30">{step.id}</span>
+            <div className={`w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center ring-8 ring-white ${step.lightBg}`}>
               {step.icon}
             </div>
             <h3 className="text-sm font-semibold text-slate-800 mb-1.5">{step.title}</h3>

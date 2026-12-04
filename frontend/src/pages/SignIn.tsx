@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import AuthHighlights from "../components/AuthHighlights";
 import { motion } from "framer-motion";
 import useAuth from "../hooks/useAuth";
 import { Link, useNavigate } from "react-router-dom";
@@ -61,7 +62,9 @@ export default function SignIn() {
   return (
     <div className="min-h-screen flex">
       {/* Left decorative panel */}
-      <div className="hidden md:flex w-1/2 bg-gradient-to-br from-indigo-600 to-indigo-900 flex-col items-center justify-center p-12 text-white relative overflow-hidden">
+      <div className="hidden md:flex w-1/2 bg-gradient-to-br from-indigo-600 via-violet-700 to-indigo-950 flex-col items-center justify-center p-12 text-white relative overflow-hidden">
+        <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-amber-400/20 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-indigo-400/20 blur-3xl pointer-events-none" />
         {/* Dot grid overlay */}
         <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
         <div className="relative z-10 text-center">
@@ -70,6 +73,7 @@ export default function SignIn() {
           </div>
           <h2 className="text-3xl font-extrabold mb-4">Welcome back to<br />CreativeHut</h2>
           <p className="text-indigo-200 text-sm max-w-xs mx-auto">Bangladesh's #1 freelancing platform, connecting talent with opportunity.</p>
+          <AuthHighlights />
         </div>
       </div>
 

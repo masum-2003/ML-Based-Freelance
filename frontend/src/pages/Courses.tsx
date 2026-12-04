@@ -79,7 +79,7 @@ const Courses = () => {
         text: "You will be enrolled in this course!",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#4F46E5",
+        confirmButtonColor: "#0c9284",
         cancelButtonColor: "#d33",
         confirmButtonText: "Yes, confirm!",
       });
