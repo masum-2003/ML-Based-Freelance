@@ -11,6 +11,7 @@ from app.routers.messages import router as messages_router
 from app.routers.reviews import router as reviews_router
 from app.routers.recommendations import router as recommendations_router
 from app.routers.fraud import router as fraud_router
+from app.routers.skills import router as skills_router
 
 __all__ = [
     "auth_router",
@@ -27,4 +28,5 @@ __all__ = [
     "reviews_router",
     "recommendations_router",
     "fraud_router",
+    "skills_router",
 ]

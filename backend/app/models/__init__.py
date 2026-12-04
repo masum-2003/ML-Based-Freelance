@@ -7,5 +7,6 @@ from app.models.wallet import Wallet, WalletTransaction
 from app.models.proposal import Proposal
 from app.models.message import Message
 from app.models.review import Review
+from app.models.skill_attempt import SkillAttempt
 
-__all__ = ["User", "Gig", "Job", "Course", "Enrollment", "Wallet", "WalletTransaction", "Proposal", "Message", "Review"]
+__all__ = ["User", "Gig", "Job", "Course", "Enrollment", "Wallet", "WalletTransaction", "Proposal", "Message", "Review", "SkillAttempt"]

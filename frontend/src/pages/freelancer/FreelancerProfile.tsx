@@ -312,15 +312,16 @@ const FreelancerProfile = () => {
                   ></textarea>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-600 mb-1">
-                    Skills (comma separated)
-                  </label>
+                  <label className="block text-sm font-medium text-gray-600 mb-1">Skills</label>
                   <input
                     name="skills"
                     defaultValue={profile.skills ?? ""}
-                    placeholder="e.g., React, Tailwind, Node"
-                    className="w-full p-2 border rounded focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    readOnly
+                    className="w-full p-2 border rounded bg-gray-100 text-gray-500 cursor-not-allowed"
                   />
+                  <p className="text-xs text-gray-400 mt-1">
+                    Skills are added from the My Skills page after passing a short test.
+                  </p>
                 </div>
                 <div className="flex justify-end gap-3 pt-4">
                   <button
