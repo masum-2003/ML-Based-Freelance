@@ -38,7 +38,7 @@ const AllProjects = () => {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#d33",
-      cancelButtonColor: "#4F46E5",
+      cancelButtonColor: "#0c9284",
       confirmButtonText: "Yes, delete it",
     });
     if (!result.isConfirmed) return;

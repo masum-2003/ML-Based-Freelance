@@ -13,7 +13,7 @@ const initials = (alt: string) =>
 
 const placeholder = (alt: string) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13b5a1"/><stop offset="1" stop-color="#2574eb"/></linearGradient></defs>
 <rect width="200" height="200" fill="url(#g)"/>
 <text x="50%" y="50%" dy=".35em" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="56" font-weight="700" fill="#ffffff">${initials(alt)}</text>
 </svg>`;

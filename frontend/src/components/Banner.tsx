@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { FaBolt, FaCheckCircle, FaStar } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { FaBolt, FaBriefcase, FaCheckCircle, FaGavel, FaStar, FaWallet } from "react-icons/fa";
 import useAuth from "../hooks/useAuth";
 import useRole from "../hooks/useRole";
 
@@ -15,6 +16,47 @@ const heroItem = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
 };
 
+/** Returns a counter that increases every `ms` milliseconds (drives looping animations). */
+function useTicker(ms: number) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return tick;
+}
+
+const ROTATING_WORDS = ["Talent", "Developer", "Designer", "Writer", "Marketer"];
+
+const LIVE_EVENTS = [
+  { icon: <FaCheckCircle className="text-emerald-500" size={18} />, title: "React skill verified", sub: "Test passed · 10/10" },
+  { icon: <FaGavel className="text-violet-500" size={16} />, title: "New bid received", sub: "Freelancer B · ৳22,000" },
+  { icon: <FaWallet className="text-indigo-500" size={16} />, title: "Payment released", sub: "৳18,000 to Freelancer A" },
+  { icon: <FaBriefcase className="text-amber-500" size={16} />, title: "New project posted", sub: "Logo Design · ৳5,000" },
+];
+
+/** The word after "Find the Right", swapping every few seconds. */
+function RotatingWord() {
+  const tick = useTicker(2600);
+  const word = ROTATING_WORDS[tick % ROTATING_WORDS.length];
+  return (
+    <span className="relative inline-block">
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={word}
+          initial={{ y: "60%", opacity: 0, filter: "blur(6px)" }}
+          animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+          exit={{ y: "-60%", opacity: 0, filter: "blur(6px)" }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="inline-block bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 bg-clip-text text-transparent"
+        >
+          {word}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
 // Floating preview cards on the right side of the hero (decorative only)
 const floatAnim = (delay: number, distance = 10) => ({
   animate: { y: [0, -distance, 0] },
@@ -22,6 +64,9 @@ const floatAnim = (delay: number, distance = 10) => ({
 });
 
 function HeroPreview() {
+  const tick = useTicker(3200);
+  const showThirdBid = tick % 2 === 1;
+  const event = LIVE_EVENTS[tick % LIVE_EVENTS.length];
   return (
     <div className="relative w-full max-w-md h-[460px] mx-auto select-none" aria-hidden="true">
       {/* Main card: a project with incoming bids */}
@@ -59,6 +104,26 @@ function HeroPreview() {
                 <span className="text-sm font-bold text-slate-800">{b.bid}</span>
               </div>
             ))}
+            <AnimatePresence>
+              {showThirdBid && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0, x: -20 }}
+                  animate={{ opacity: 1, height: "auto", x: 0 }}
+                  exit={{ opacity: 0, height: 0, x: 20 }}
+                  transition={{ duration: 0.4 }}
+                  className="flex items-center gap-3 overflow-hidden"
+                >
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center text-white text-xs font-bold">C</div>
+                  <div className="flex-1">
+                    <p className="text-xs font-semibold text-slate-700">
+                      Freelancer C <span className="ml-1 text-[9px] font-bold text-white bg-amber-500 px-1.5 py-0.5 rounded">NEW</span>
+                    </p>
+                    <p className="text-[10px] text-slate-400">Delivery in 11 days</p>
+                  </div>
+                  <span className="text-sm font-bold text-slate-800">৳20,000</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </motion.div>
       </motion.div>
@@ -83,12 +148,26 @@ function HeroPreview() {
         transition={{ delay: 1.1, duration: 0.6 }}
         className="absolute -left-4 bottom-16"
       >
-        <motion.div {...floatAnim(2, 10)} className="flex items-center gap-2.5 bg-white rounded-xl px-4 py-3 shadow-xl shadow-indigo-950/40">
-          <FaCheckCircle className="text-emerald-500" size={18} />
-          <div className="text-left">
-            <p className="text-xs font-bold text-slate-800">React skill verified</p>
-            <p className="text-[10px] text-slate-400">Test passed · 10/10</p>
-          </div>
+        <motion.div {...floatAnim(2, 10)}>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={event.title}
+              initial={{ opacity: 0, y: 14, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -14, scale: 0.95 }}
+              transition={{ duration: 0.35 }}
+              className="flex items-center gap-2.5 bg-white rounded-xl px-4 py-3 shadow-xl shadow-indigo-950/40 min-w-[200px]"
+            >
+              <span className="relative flex">
+                {event.icon}
+                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500 animate-ping" />
+              </span>
+              <div className="text-left">
+                <p className="text-xs font-bold text-slate-800">{event.title}</p>
+                <p className="text-[10px] text-slate-400">{event.sub}</p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </motion.div>
       </motion.div>
 
@@ -133,7 +212,7 @@ export default function Banner() {
         transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
       />
       {/* Decorative radial glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(79,70,229,0.25)_0%,_transparent_65%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(19,181,161,0.22)_0%,_transparent_65%)] pointer-events-none" />
       {/* Subtle dot-grid pattern */}
       <div
         className="absolute inset-0 opacity-[0.06] pointer-events-none"
@@ -163,7 +242,7 @@ export default function Banner() {
           className="text-5xl md:text-6xl xl:text-7xl font-extrabold leading-[1.05] tracking-tight text-white mb-6 max-w-4xl"
         >
           Find the Right{" "}
-          <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 bg-clip-text text-transparent">Talent</span>,
+          <RotatingWord /><span className="-ml-[0.12em]">,</span>
           <br /> Right Now
         </motion.h1>
 
@@ -183,7 +262,7 @@ export default function Banner() {
             {role === "buyer" ? (
               <>
                 <Link to="/buyer/dashboard">
-                  <button className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-4 px-8 rounded-xl shadow-lg shadow-amber-400/30 transition-all duration-300 hover:scale-105 cursor-pointer">
+                  <button className="btn-shine bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-4 px-8 rounded-xl shadow-lg shadow-amber-400/30 transition-all duration-300 hover:scale-105 cursor-pointer">
                     Go to Dashboard
                   </button>
                 </Link>
@@ -196,7 +275,7 @@ export default function Banner() {
             ) : (
               <>
                 <Link to="/freelancer/dashboard">
-                  <button className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-4 px-8 rounded-xl shadow-lg shadow-amber-400/30 transition-all duration-300 hover:scale-105 cursor-pointer">
+                  <button className="btn-shine bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-4 px-8 rounded-xl shadow-lg shadow-amber-400/30 transition-all duration-300 hover:scale-105 cursor-pointer">
                     Go to Dashboard
                   </button>
                 </Link>
@@ -211,7 +290,7 @@ export default function Banner() {
         ) : (
           <>
             <Link to="/sign-up">
-              <button className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-4 px-8 rounded-xl shadow-lg shadow-amber-400/30 transition-all duration-300 hover:scale-105 cursor-pointer">
+              <button className="btn-shine bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-4 px-8 rounded-xl shadow-lg shadow-amber-400/30 transition-all duration-300 hover:scale-105 cursor-pointer">
                 Get Started — It's Free
               </button>
             </Link>

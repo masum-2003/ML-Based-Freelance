@@ -229,7 +229,7 @@ const Dashboard = () => {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-6 overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,_rgba(99,102,241,0.07)_0%,_transparent_55%)]">
+        <main className="flex-1 p-6 overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,_rgba(19,181,161,0.08)_0%,_transparent_55%)]">
           <motion.div
             key={location.pathname}
             initial={{ opacity: 0, y: 12 }}

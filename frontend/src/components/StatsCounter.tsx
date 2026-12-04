@@ -60,7 +60,7 @@ const StatsCounter = () => {
       ref={ref}
     >
       {/* Decorative glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(99,102,241,0.15)_0%,_transparent_60%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(19,181,161,0.15)_0%,_transparent_60%)] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto text-center relative">
         <span className="section-eyebrow !bg-white/10 !text-indigo-200 !border-white/10">Live numbers</span>

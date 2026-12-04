@@ -6,11 +6,13 @@ import {
   FaPlus,
   FaRocket,
   FaArrowRight,
+  FaStar,
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../../lib/apiClient";
 import useAuth from "../../hooks/useAuth";
 import MatchBadge from "../../components/MatchBadge";
+import { DashboardHero, StatCard } from "../../components/dashboard/DashboardWidgets";
 import type { RecommendedJob, RecommendedJobsResponse, WalletData } from "../../types";
 
 interface GigItem {
@@ -37,15 +39,6 @@ const categoryColors: Record<string, string> = {
 
 const getCategoryStyle = (cat?: string) =>
   categoryColors[(cat ?? "").toLowerCase()] ?? "bg-slate-50 text-slate-600 border-slate-100";
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.1, duration: 0.5, ease: "easeOut" },
-  }),
-};
 
 const FreelancerDashboard = () => {
   const navigate = useNavigate();
@@ -102,89 +95,29 @@ const FreelancerDashboard = () => {
   }
 
   return (
-    <section className="space-y-8 max-w-6xl mx-auto">
-      {/* Welcome Banner */}
-      <motion.div
-        className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 p-7 text-white shadow-lg shadow-indigo-500/20"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-      >
-        {/* Decorative rings */}
-        <div className="absolute -right-10 -top-16 w-56 h-56 rounded-full border-[28px] border-white/10 pointer-events-none" />
-        <div className="absolute right-32 -bottom-20 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-        <h1 className="relative text-2xl font-bold mb-1">
-          Welcome back, {user?.name?.split(" ")[0] ?? "there"}
-        </h1>
-        <p className="relative text-indigo-100 text-sm">
-          {gigs.length} active gigs and {recentJobs.length} jobs available to apply.
-        </p>
-      </motion.div>
+    <section className="space-y-6 max-w-6xl mx-auto">
+      <DashboardHero
+        title={`Welcome back, ${user?.name?.split(" ")[0] ?? "there"}`}
+        subtitle={`${gigs.length} active gigs and ${recentJobs.length} jobs available to apply.`}
+        tips={[
+          "Tip: pass skill tests in My Skills to get a \"Test passed\" badge.",
+          "Tip: jobs marked with a high % Match fit your skills best.",
+          "Tip: look at other bids before placing yours to price it well.",
+          "Tip: gigs with a clear title and image get more attention.",
+        ]}
+        actions={[
+          { label: "Create New Gig", icon: <FaPlus size={12} />, onClick: () => navigate("/freelancer/new-gig"), primary: true },
+          { label: "Browse Jobs", icon: <FaRocket size={12} />, onClick: () => navigate("/freelancer/browse-jobs") },
+        ]}
+        icons={[<FaBriefcase size={18} />, <FaStar size={18} />, <FaWallet size={18} />, <FaRocket size={18} />]}
+      />
 
-      {/* Stats Grid */}
+      {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {[
-          {
-            label: "Wallet Balance",
-            value: `৳${walletBalance.toFixed(2)}`,
-            icon: <FaWallet size={15} className="text-slate-400" />,
-          },
-          {
-            label: "My Gigs",
-            value: gigs.length,
-            icon: <FaBriefcase size={15} className="text-slate-400" />,
-          },
-          {
-            label: "Available Jobs",
-            value: recentJobs.length,
-            icon: <FaRocket size={15} className="text-slate-400" />,
-          },
-        ].map((stat, i) => (
-          <motion.div
-            key={stat.label}
-            custom={i}
-            variants={cardVariants}
-            initial="hidden"
-            animate="visible"
-            className="bg-white rounded-2xl p-5 border border-slate-200 lift-card"
-          >
-            <div className={`mb-3 w-10 h-10 rounded-xl flex items-center justify-center ${["bg-indigo-50 [&_svg]:text-indigo-500!", "bg-emerald-50 [&_svg]:text-emerald-500!", "bg-amber-50 [&_svg]:text-amber-500!", "bg-rose-50 [&_svg]:text-rose-500!"][i % 4]}`}>{stat.icon}</div>
-            <p className="text-2xl font-semibold text-slate-800">{stat.value}</p>
-            <p className="text-xs text-slate-500 mt-0.5">{stat.label}</p>
-          </motion.div>
-        ))}
+        <StatCard index={0} icon={<FaWallet size={16} />} label="Wallet Balance" value={walletBalance} prefix="৳" decimals={2} onClick={() => navigate("/freelancer/wallet")} />
+        <StatCard index={1} icon={<FaBriefcase size={16} />} label="My Gigs" value={gigs.length} onClick={() => navigate("/freelancer/my-gigs")} />
+        <StatCard index={2} icon={<FaRocket size={16} />} label="Available Jobs" value={recentJobs.length} onClick={() => navigate("/freelancer/browse-jobs")} />
       </div>
-
-      {/* Quick Actions */}
-      <motion.div
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-      >
-        <button
-          type="button"
-          onClick={() => navigate("/freelancer/new-gig")}
-          className="group flex items-center gap-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-4 rounded-2xl shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/30 hover:-translate-y-0.5 transition-all cursor-pointer text-left"
-        >
-          <span className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center transition-transform group-hover:rotate-90"><FaPlus size={14} /></span>
-          <div>
-            <p className="font-medium text-sm">Create New Gig</p>
-            <p className="text-indigo-200 text-xs">Showcase your skills</p>
-          </div>
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate("/freelancer/browse-jobs")}
-          className="group flex items-center gap-3 bg-white border border-slate-200 text-slate-700 p-4 rounded-2xl lift-card cursor-pointer text-left"
-        >
-          <FaRocket className="text-slate-400" size={14} />
-          <div>
-            <p className="font-medium text-sm">Browse Jobs</p>
-            <p className="text-slate-400 text-xs">Find matching projects</p>
-          </div>
-        </button>
-      </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Job Postings */}
