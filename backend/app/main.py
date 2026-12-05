@@ -25,6 +25,7 @@ from app.routers import (
     recommendations_router,
     reviews_router,
     skills_router,
+    user_reports_router,
     users_router,
     wallet_router,
 )
@@ -196,6 +197,7 @@ def create_app() -> FastAPI:
     application.include_router(recommendations_router)
     application.include_router(fraud_router)
     application.include_router(skills_router)
+    application.include_router(user_reports_router)
 
     return application
 

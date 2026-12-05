@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import ReportUserButton from "../../components/ReportUserButton";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaClock, FaMoneyBillWave, FaTimes, FaSearch, FaBriefcase, FaBolt, FaCheck } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
@@ -103,7 +104,9 @@ const BrowseJobs = () => {
 
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
-      if (selectedJob && modalRef.current && !modalRef.current.contains(e.target as Node)) {
+      // Clicks inside the report form (rendered in a portal) must not close the job modal
+      const insideReportForm = (e.target as Element | null)?.closest?.("[data-report-modal]");
+      if (selectedJob && modalRef.current && !modalRef.current.contains(e.target as Node) && !insideReportForm) {
         setSelectedJob(null);
       }
     };
@@ -368,6 +371,10 @@ const BrowseJobs = () => {
                 >
                   Apply to this Job
                 </button>
+                <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400">
+                  Something wrong with this job?
+                  <ReportUserButton reportedUserId={selectedJob.buyer_id} reportedUserName="this buyer" jobId={selectedJob.id} />
+                </div>
               </div>
             </motion.div>
           </motion.div>

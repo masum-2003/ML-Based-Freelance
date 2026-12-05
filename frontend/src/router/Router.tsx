@@ -32,6 +32,8 @@ import NewGig from "../pages/freelancer/NewGig";
 import Courses from "../pages/Courses";
 import Wallet from "../pages/shared/Wallet";
 import Messages from "../pages/shared/Messages";
+import MyReports from "../pages/shared/MyReports";
+import AdminReports from "../pages/admin/AdminReports";
 
 const router = createBrowserRouter([
   {
@@ -63,6 +65,7 @@ const router = createBrowserRouter([
       { path: "profile", element: <BuyerProfile /> },
       { path: "messages", element: <Messages /> },
       { path: "wallet", element: <Wallet /> },
+      { path: "reports", element: <MyReports /> },
     ],
   },
   {
@@ -78,6 +81,7 @@ const router = createBrowserRouter([
       { path: "messages", element: <Messages /> },
       { path: "proposal-submission", element: <SubmissionPage /> },
       { path: "wallet", element: <Wallet /> },
+      { path: "reports", element: <MyReports /> },
     ],
   },
   {
@@ -87,6 +91,7 @@ const router = createBrowserRouter([
       { path: "dashboard", element: <AdminDashboard /> },
       { path: "users", element: <Users /> },
       { path: "fraud-detection", element: <FraudDetection /> },
+      { path: "reports", element: <AdminReports /> },
       { path: "all-projects", element: <AllProjects /> },
       { path: "payout-requests", element: <PayoutRequests /> },
       { path: "wallet", element: <Wallet /> },

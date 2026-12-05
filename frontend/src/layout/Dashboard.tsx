@@ -19,6 +19,7 @@ import {
   FaShieldAlt,
   FaPaperPlane,
   FaChevronRight,
+  FaFlag,
 } from "react-icons/fa";
 import useAuth from "../hooks/useAuth";
 import Loading from "../components/Loading";
@@ -56,6 +57,7 @@ const Dashboard = () => {
           { name: "My Skills", href: "my-skills", icon: <FaStar size={18} /> },
           { name: "Messages", href: "messages", icon: <FaEnvelope size={18} /> },
           { name: "Wallet", href: "wallet", icon: <FaWallet size={18} /> },
+          { name: "My Reports", href: "reports", icon: <FaFlag size={17} /> },
           { name: "My Profile", href: "profile", icon: <FaUser size={18} /> },
         ]
       : role === "buyer"
@@ -66,11 +68,13 @@ const Dashboard = () => {
           { name: "Find Freelancers", href: "find-freelancer", icon: <FaUsers size={18} /> },
           { name: "Messages", href: "messages", icon: <FaEnvelope size={18} /> },
           { name: "Wallet", href: "wallet", icon: <FaWallet size={18} /> },
+          { name: "My Reports", href: "reports", icon: <FaFlag size={17} /> },
           { name: "My Profile", href: "/buyer/profile", icon: <FaUser size={18} /> },
         ]
       : [
           { name: "Dashboard", href: "/admin/dashboard", icon: <FaTachometerAlt size={18} /> },
           { name: "Users", href: "users", icon: <FaUsers size={18} /> },
+          { name: "User Reports", href: "reports", icon: <FaFlag size={17} /> },
           { name: "Fraud Detection", href: "fraud-detection", icon: <FaShieldAlt size={18} /> },
           { name: "Projects", href: "all-projects", icon: <FaFolder size={18} /> },
           { name: "Payout Requests", href: "payout-requests", icon: <FaWallet size={18} /> },
@@ -95,6 +99,9 @@ const Dashboard = () => {
     "fraud-detection": { description: "Accounts the model flagged as suspicious, with the reasons." },
     "all-projects": { description: "Browse and moderate every project on the platform." },
     "payout-requests": { description: "Approve or reject freelancer withdrawal requests." },
+    reports: role === "admin"
+      ? { description: "Fraud reports ranked by ML risk. ML recommends, you decide." }
+      : { description: "Track the reports you have filed and their outcome." },
   };
   const segment = location.pathname.split("/").filter(Boolean).pop() ?? "";
   const navMatch = navLinks[0].find((l) => l.href.split("/").pop() === segment);

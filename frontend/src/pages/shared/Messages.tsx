@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import ReportUserButton from "../../components/ReportUserButton";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FaPaperPlane } from "react-icons/fa";
@@ -169,8 +170,9 @@ const Messages = () => {
         {activeUserId ? (
           <>
             {/* Chat header */}
-            <div className="px-6 py-4 border-b border-slate-200 bg-white">
+            <div className="px-6 py-4 border-b border-slate-200 bg-white flex items-center justify-between gap-3">
               <h3 className="font-semibold text-slate-800">{activeUserName}</h3>
+              <ReportUserButton reportedUserId={activeUserId} reportedUserName={activeUserName} />
             </div>
 
             {/* Messages */}

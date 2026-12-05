@@ -10,6 +10,7 @@ import {
   FaChartPie,
   FaUserPlus,
   FaLaptopCode,
+  FaFlag,
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../../lib/apiClient";
@@ -97,6 +98,13 @@ const AdminDashboard = () => {
       action: () => navigate("/admin/users"),
     },
     {
+      title: "User Reports",
+      description: "Fraud reports ranked by ML risk score.",
+      icon: <FaFlag size={16} />,
+      tone: "bg-violet-50 text-violet-600",
+      action: () => navigate("/admin/reports"),
+    },
+    {
       title: "Fraud Detection",
       description: "Review accounts flagged as suspicious.",
       icon: <FaShieldAlt size={16} />,
@@ -131,7 +139,8 @@ const AdminDashboard = () => {
           `On average there are ${buyers ? (projects.length / buyers).toFixed(1) : 0} projects per buyer.`,
         ]}
         actions={[
-          { label: "Fraud Detection", icon: <FaShieldAlt size={12} />, onClick: () => navigate("/admin/fraud-detection"), primary: true },
+          { label: "Review Reports", icon: <FaFlag size={12} />, onClick: () => navigate("/admin/reports"), primary: true },
+          { label: "Fraud Detection", icon: <FaShieldAlt size={12} />, onClick: () => navigate("/admin/fraud-detection") },
           { label: "Payout Requests", icon: <FaMoneyBillWave size={12} />, onClick: () => navigate("/admin/payout-requests") },
         ]}
         icons={[<FaUsers size={18} />, <FaShieldAlt size={18} />, <FaBriefcase size={18} />, <FaChartPie size={18} />]}
@@ -169,7 +178,7 @@ const AdminDashboard = () => {
       {/* Quick actions */}
       <div>
         <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Quick Actions</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {quickActions.map((action, i) => (
             <motion.div
               key={action.title}

@@ -6,6 +6,7 @@ from app.ml.cache import model_cache
 from app.ml.fraud import FraudDetector
 from app.ml.matching import MatchingEngine
 from app.ml.proposal_ranking import ProposalRanker
+from app.ml.report_analysis import ReportAnalyzer
 from app.ml.snapshot import Snapshot, load_snapshot
 
 
@@ -22,6 +23,10 @@ class MLModels:
     @cached_property
     def fraud(self) -> FraudDetector:
         return FraudDetector(self.snap)
+
+    @cached_property
+    def report_analyzer(self) -> ReportAnalyzer:
+        return ReportAnalyzer(self.snap, self.fraud)
 
     @cached_property
     def ranker(self) -> ProposalRanker:

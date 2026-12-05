@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import ReportUserButton from "../../components/ReportUserButton";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaSearch, FaTimes } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
@@ -227,7 +228,10 @@ const FindFreelancer = () => {
               <div className="p-5 space-y-4">
                 <div>
                   <h2 className="text-lg font-semibold text-slate-800">{selectedGig.role}</h2>
-                  <p className="text-sm text-slate-400">By {selectedGig.freelancer}</p>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm text-slate-400">By {selectedGig.freelancer}</p>
+                    <ReportUserButton reportedUserId={selectedGig.userId} reportedUserName={selectedGig.freelancer} />
+                  </div>
                 </div>
 
                 <p className="text-sm text-slate-600 leading-relaxed">{selectedGig.description}</p>

@@ -58,6 +58,12 @@ class AuthService:
                 detail="The email or password you entered is incorrect. Please double-check and try again.",
             )
 
+        if getattr(user, "is_suspended", False):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This account has been suspended after a review of user reports. Please contact support.",
+            )
+
         if not user.is_verified:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
