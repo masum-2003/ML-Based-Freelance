@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import ReportUserButton from "../../components/ReportUserButton";
+import { celebrate } from "../../lib/confetti";
 import { motion, AnimatePresence } from "framer-motion";
 import { isAxiosError } from "axios";
 import { useNavigate } from "react-router-dom";
@@ -152,6 +154,7 @@ const MyProjects = () => {
     try {
       await apiClient.put(`/proposals/${proposalId}/status?status_value=${action}`, {}, authHeaders);
       setProposals((prev) => prev.map((p) => (p.id === proposalId ? { ...p, status: action } : p)));
+      if (action === "accepted") celebrate();
       Swal.fire({ icon: "success", title: action === "accepted" ? "Proposal Accepted" : "Proposal Rejected", timer: 1500, showConfirmButton: false });
     } catch (err) {
       const message =
@@ -420,6 +423,9 @@ const ProposalCard = ({ proposal: p, expanded, onToggle, onAction, onRate }: Pro
               )}
             </div>
             <p className="text-sm text-gray-500">Bid: ৳{p.bid_amount.toLocaleString()} · {p.delivery_days} days</p>
+            <div className="mt-1">
+              <ReportUserButton reportedUserId={p.freelancer_id} reportedUserName={p.freelancer_name ?? "this freelancer"} jobId={p.job_id} />
+            </div>
           </div>
         </div>
         <div className="flex flex-col items-end gap-1.5 shrink-0">

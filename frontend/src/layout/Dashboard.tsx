@@ -17,6 +17,9 @@ import {
   FaChevronLeft,
   FaEnvelope,
   FaShieldAlt,
+  FaPaperPlane,
+  FaChevronRight,
+  FaFlag,
 } from "react-icons/fa";
 import useAuth from "../hooks/useAuth";
 import Loading from "../components/Loading";
@@ -54,6 +57,7 @@ const Dashboard = () => {
           { name: "My Skills", href: "my-skills", icon: <FaStar size={18} /> },
           { name: "Messages", href: "messages", icon: <FaEnvelope size={18} /> },
           { name: "Wallet", href: "wallet", icon: <FaWallet size={18} /> },
+          { name: "My Reports", href: "reports", icon: <FaFlag size={17} /> },
           { name: "My Profile", href: "profile", icon: <FaUser size={18} /> },
         ]
       : role === "buyer"
@@ -64,17 +68,46 @@ const Dashboard = () => {
           { name: "Find Freelancers", href: "find-freelancer", icon: <FaUsers size={18} /> },
           { name: "Messages", href: "messages", icon: <FaEnvelope size={18} /> },
           { name: "Wallet", href: "wallet", icon: <FaWallet size={18} /> },
+          { name: "My Reports", href: "reports", icon: <FaFlag size={17} /> },
           { name: "My Profile", href: "/buyer/profile", icon: <FaUser size={18} /> },
         ]
       : [
           { name: "Dashboard", href: "/admin/dashboard", icon: <FaTachometerAlt size={18} /> },
           { name: "Users", href: "users", icon: <FaUsers size={18} /> },
+          { name: "User Reports", href: "reports", icon: <FaFlag size={17} /> },
           { name: "Fraud Detection", href: "fraud-detection", icon: <FaShieldAlt size={18} /> },
           { name: "Projects", href: "all-projects", icon: <FaFolder size={18} /> },
           { name: "Payout Requests", href: "payout-requests", icon: <FaWallet size={18} /> },
           { name: "Wallet", href: "wallet", icon: <FaWallet size={18} /> },
         ],
   ];
+
+  // Header shown above every page except the dashboard home
+  const PAGE_INFO: Record<string, { name?: string; icon?: React.ReactNode; description: string }> = {
+    "post-job": { description: "Describe your project, set a budget and start receiving bids." },
+    "my-projects": { description: "Review the bids on your projects and pick the best freelancer." },
+    "find-freelancer": { description: "Discover skilled freelancers that match your needs." },
+    messages: { description: "Chat with your clients and freelancers in one place." },
+    wallet: { description: "Check your balance, add funds and track every transaction." },
+    profile: { description: "Keep your profile up to date so others know who you are." },
+    "my-gigs": { description: "Manage the services you offer to buyers." },
+    "new-gig": { name: "Create New Gig", icon: <FaPlusCircle size={18} />, description: "Showcase a new service with a title, price and image." },
+    "browse-jobs": { description: "Find projects that match your skills and place your bid." },
+    "my-skills": { description: "Pass a short test to add a verified skill to your profile." },
+    "proposal-submission": { name: "Submit Proposal", icon: <FaPaperPlane size={16} />, description: "See the current bids, then send your own proposal." },
+    users: { description: "View, verify and manage every registered account." },
+    "fraud-detection": { description: "Accounts the model flagged as suspicious, with the reasons." },
+    "all-projects": { description: "Browse and moderate every project on the platform." },
+    "payout-requests": { description: "Approve or reject freelancer withdrawal requests." },
+    reports: role === "admin"
+      ? { description: "Fraud reports ranked by ML risk. ML recommends, you decide." }
+      : { description: "Track the reports you have filed and their outcome." },
+  };
+  const segment = location.pathname.split("/").filter(Boolean).pop() ?? "";
+  const navMatch = navLinks[0].find((l) => l.href.split("/").pop() === segment);
+  const pageInfo = segment !== "dashboard" && PAGE_INFO[segment]
+    ? { name: PAGE_INFO[segment].name ?? navMatch?.name ?? segment, icon: PAGE_INFO[segment].icon ?? navMatch?.icon, description: PAGE_INFO[segment].description }
+    : null;
 
   const handleLogOut = () => {
     logout();
@@ -173,15 +206,22 @@ const Dashboard = () => {
               className={({ isActive }) =>
                 `flex items-center gap-3 py-2.5 rounded-lg transition-all text-sm relative group ${
                   isActive
-                    ? "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white font-semibold shadow-lg shadow-indigo-600/20"
+                    ? "text-white font-semibold"
                     : "text-slate-400 hover:text-white hover:bg-white/5 hover:translate-x-0.5"
                 } ${isSidebarOpen ? "px-3" : "justify-center"}`
               }
             >
-              {() => (
+              {({ isActive }) => (
                 <>
-                  <span className="shrink-0">{link.icon}</span>
-                  {isSidebarOpen && <span className="whitespace-nowrap">{link.name}</span>}
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      className="absolute inset-0 rounded-lg bg-gradient-to-r from-indigo-600 to-indigo-500 shadow-lg shadow-indigo-600/30"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                  <span className="relative shrink-0 transition-transform group-hover:scale-110">{link.icon}</span>
+                  {isSidebarOpen && <span className="relative whitespace-nowrap">{link.name}</span>}
                 </>
               )}
             </NavLink>
@@ -229,13 +269,52 @@ const Dashboard = () => {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-6 overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,_rgba(19,181,161,0.08)_0%,_transparent_55%)]">
+        <main className="dash-main flex-1 p-6 overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,_rgba(19,181,161,0.08)_0%,_transparent_55%)]">
           <motion.div
             key={location.pathname}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
+            {pageInfo && (
+              <div className="relative mb-6 overflow-hidden rounded-2xl bg-white border border-slate-200 shadow-sm px-5 py-4 flex items-center gap-4">
+                {/* Moving colour strip along the bottom */}
+                <div className="absolute z-10 inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-indigo-500 via-violet-500 to-amber-400 gradient-pan" />
+                <div className="absolute -right-10 -top-12 w-40 h-40 rounded-full bg-indigo-50 pointer-events-none" />
+                <motion.div
+                  className="absolute right-24 top-3 w-3 h-3 rounded-full bg-amber-300/70 pointer-events-none"
+                  animate={{ y: [0, 14, 0], opacity: [0.4, 1, 0.4] }}
+                  transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                />
+                <motion.div
+                  className="absolute right-12 bottom-4 w-2 h-2 rounded-full bg-violet-400/70 pointer-events-none"
+                  animate={{ y: [0, -12, 0], opacity: [0.4, 1, 0.4] }}
+                  transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                />
+                <motion.div
+                  initial={{ scale: 0.6, rotate: -20, opacity: 0 }}
+                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 16 }}
+                  className="relative w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30"
+                >
+                  <span className="absolute inset-0 rounded-2xl bg-indigo-400 animate-ping opacity-20" />
+                  <span className="relative">{pageInfo.icon}</span>
+                </motion.div>
+                <div className="relative min-w-0">
+                  <p className="text-[11px] font-medium text-slate-400 flex items-center gap-1.5">
+                    {roleName} <FaChevronRight size={8} /> <span className="text-indigo-600">{pageInfo.name}</span>
+                  </p>
+                  <motion.p
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.15 }}
+                    className="text-sm text-slate-600 truncate"
+                  >
+                    {pageInfo.description}
+                  </motion.p>
+                </div>
+              </div>
+            )}
             <Outlet />
           </motion.div>
         </main>

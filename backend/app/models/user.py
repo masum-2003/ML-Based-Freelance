@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text, func
+from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text, false, func
 
 from app.database.session import Base
 
@@ -19,6 +19,9 @@ class User(Base):
     is_verified = Column(Boolean, nullable=False, server_default="false")
     # Admin-confirmed fraud verdict ("fraud" | "legit"); used as training labels
     fraud_label = Column(String(20), nullable=True)
+    # Moderation outcome of user reports
+    is_suspended = Column(Boolean, nullable=False, default=False, server_default=false())
+    warning_count = Column(Integer, nullable=False, default=0, server_default="0")
     verification_token = Column(String(255), nullable=True)
     reset_token = Column(String(255), nullable=True)
     reset_token_expires = Column(DateTime(timezone=True), nullable=True)

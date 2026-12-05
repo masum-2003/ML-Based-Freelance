@@ -16,6 +16,7 @@ from app.core.config import settings
 from app.database.session import SessionLocal, engine, Base
 from app.models import User, Gig, Job, Course, Wallet, WalletTransaction, Proposal
 from seed_ml_demo import seed_ml_demo
+from app.database.sync_schema import sync_schema
 
 # ── Cloudinary config ────────────────────────────────────────────────────────
 
@@ -83,13 +84,15 @@ COURSE_IMAGES = {
 
 def seed():
     Base.metadata.create_all(bind=engine)
+    sync_schema(engine, Base)  # add columns introduced after the database was created
     db = SessionLocal()
 
     try:
         # ── Check if already seeded ──────────────────────────────────────
         existing = db.query(User).filter(User.email == "buyer@now.com").first()
         if existing:
-            print("⚠  Database already seeded (buyer@now.com exists). Skipping.")
+            print("⚠  Base data already seeded (buyer@now.com exists). Adding any missing ML demo data...")
+            seed_ml_demo(db)  # safe to repeat: skips the parts that already exist
             return
 
         print("🌱 Starting seed...")

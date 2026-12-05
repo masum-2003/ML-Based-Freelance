@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from sqlalchemy.orm import Session
 
 from app.ml.text import normalize_category, tokenize
-from app.models import Gig, Job, Message, Proposal, Review, User
+from app.models import Gig, Job, Message, Proposal, Review, User, UserReport, Wallet, WalletTransaction
 
 _SENSITIVE_COLUMNS = {"hashed_password", "verification_token", "reset_token", "reset_token_expires"}
 
@@ -61,6 +61,9 @@ class Snapshot:
     reviews: list[SimpleNamespace]
     gigs: list[SimpleNamespace]
     messages: list[SimpleNamespace]
+    user_reports: list[SimpleNamespace] = field(default_factory=list)
+    # wallet transactions keyed by the wallet owner's user id
+    transactions_by_user: dict[int, list] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.gigs_by_user: dict[int, list] = defaultdict(list)
@@ -163,4 +166,15 @@ def load_snapshot(db: Session) -> Snapshot:
         reviews=_records(db, Review, now),
         gigs=_records(db, Gig, now),
         messages=_records(db, Message, now),
+        user_reports=_records(db, UserReport, now),
+        transactions_by_user=_transactions_by_user(db, now),
     )
+
+
+def _transactions_by_user(db: Session, now: datetime) -> dict[int, list]:
+    owner = {w.id: w.user_id for w in db.query(Wallet).all()}
+    by_user: dict[int, list] = defaultdict(list)
+    for t in _records(db, WalletTransaction, now):
+        if t.wallet_id in owner:
+            by_user[owner[t.wallet_id]].append(t)
+    return dict(by_user)

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { celebrate } from "../../lib/confetti";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import CountUp from "react-countup";
 import { FaWallet, FaArrowUp, FaArrowDown, FaHistory } from "react-icons/fa";
 import apiClient, { isAxiosError } from "../../lib/apiClient";
 import Swal from "sweetalert2";
@@ -27,6 +29,7 @@ const Wallet = () => {
       // Clear the query param so refreshing doesn't re-trigger
       setSearchParams({}, { replace: true });
       if (depositResult === "success") {
+        celebrate();
         Swal.fire({ icon: "success", title: "Deposit Successful!", text: "Your wallet has been topped up.", timer: 3000, showConfirmButton: false });
       } else if (depositResult === "failed") {
         Swal.fire({ icon: "error", title: "Deposit Failed", text: "The payment could not be completed. Please try again." });
@@ -119,14 +122,42 @@ const Wallet = () => {
       <h2 className="text-2xl font-bold text-indigo-600">My Wallet</h2>
 
       {/* Balance Card */}
-      <div className="bg-gradient-to-r from-indigo-600 to-indigo-800 text-white rounded-xl p-8 shadow-lg">
-        <div className="flex items-center gap-3 mb-2">
-          <FaWallet className="text-2xl" />
-          <span className="text-sm opacity-80">Available Balance</span>
+      <motion.div
+        initial={{ opacity: 0, rotateX: 25, y: 20 }}
+        animate={{ opacity: 1, rotateX: 0, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        whileHover={{ scale: 1.01 }}
+        className="card-shine relative bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 gradient-pan text-white rounded-3xl p-8 shadow-xl shadow-indigo-600/25"
+        style={{ transformPerspective: 900 }}
+      >
+        <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10 pointer-events-none" />
+        <div className="absolute right-16 -bottom-16 w-40 h-40 rounded-full bg-amber-400/20 blur-2xl pointer-events-none" />
+        <div className="relative flex items-start justify-between">
+          <div className="flex items-center gap-3 mb-2">
+            <motion.span
+              animate={{ rotate: [0, -10, 10, 0] }}
+              transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 2 }}
+              className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center"
+            >
+              <FaWallet className="text-lg" />
+            </motion.span>
+            <span className="text-sm opacity-80">Available Balance</span>
+          </div>
+          {/* Card chip */}
+          <div className="w-11 h-8 rounded-md bg-gradient-to-br from-amber-200 to-amber-400 opacity-90 grid grid-cols-3 gap-px p-1">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <span key={i} className="rounded-sm bg-amber-500/40" />
+            ))}
+          </div>
         </div>
-        <p className="text-4xl font-extrabold">৳{wallet?.balance.toFixed(2) ?? "0.00"}</p>
-        <p className="text-xs opacity-60 mt-1">{user?.name}&apos;s wallet</p>
-      </div>
+        <p className="relative text-4xl md:text-5xl font-extrabold tracking-tight mt-2 tabular-nums">
+          <CountUp end={wallet?.balance ?? 0} duration={1.5} decimals={2} prefix="৳" separator="," />
+        </p>
+        <div className="relative flex items-center justify-between mt-6 text-xs">
+          <span className="opacity-70 tracking-[0.25em]">•••• •••• •••• {String(wallet?.id ?? 0).padStart(4, "0")}</span>
+          <span className="opacity-80 font-medium">{user?.name}</span>
+        </div>
+      </motion.div>
 
       {/* Actions */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

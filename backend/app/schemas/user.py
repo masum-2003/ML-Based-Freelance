@@ -13,6 +13,8 @@ class UserOut(BaseModel):
     tagline: str | None = None
     profile_pic: str | None = None
     is_verified: bool = False
+    is_suspended: bool = False
+    warning_count: int = 0
     created_at: datetime | None = None
 
     model_config = {"from_attributes": True}

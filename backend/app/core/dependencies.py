@@ -57,6 +57,12 @@ def get_current_user(
             detail="Your account could not be found. Please sign in again or create a new account.",
         )
 
+    if getattr(user, "is_suspended", False):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This account has been suspended after a review of user reports. Please contact support.",
+        )
+
     return user
 
 

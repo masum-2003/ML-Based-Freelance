@@ -21,7 +21,9 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.database.session import Base, SessionLocal, engine
+from app.database.sync_schema import sync_schema
 from app.models import Gig, Job, Message, Proposal, Review, User
+from seed_reports import seed_reports
 
 BUDGETS = {
     "E-commerce Website for Local Fashion Brand": (25000, 40000),
@@ -66,6 +68,7 @@ def seed_ml_demo(db: Session | None = None) -> None:
     owns_session = db is None
     if owns_session:
         Base.metadata.create_all(bind=engine)
+        sync_schema(engine, Base)  # add columns introduced after the database was created
         db = SessionLocal()
 
     try:
@@ -96,6 +99,7 @@ def seed_ml_demo(db: Session | None = None) -> None:
         if _user(db, "arif@now.com"):
             db.commit()
             print("⚠  Hiring history and suspicious accounts already seeded. Skipping the rest.")
+            seed_reports(db)
             return
 
         # A fresh base seed creates every account "now"; give them a realistic
@@ -230,6 +234,7 @@ def seed_ml_demo(db: Session | None = None) -> None:
 
         db.commit()
         print("  ✓ Quick Earn BD (spam/scam profile), Rafi Star (review farm), Karim Traders (shill buyer)")
+        seed_reports(db)
         print("\n✅ ML demo data seeded. Extra login: arif@now.com / password123")
     except Exception as e:
         db.rollback()

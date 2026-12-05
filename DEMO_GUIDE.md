@@ -90,6 +90,17 @@ The seed also creates three **suspicious accounts** for the fraud detector to fi
 3. Each row shows three model scores: the supervised classifier, the anomaly detector and the rule signals.
 4. Click **Fraud** or **Legit** to record a verdict. Explain that verdicts become **training labels** and the model retrains immediately.
 
+### D. User reports & ML-assisted review
+
+1. Sign in as **buyer@now.com**, go to **Find Freelancers**, open a gig and click **Report**. Type a description such as *"She asked for 5000 taka advance payment by bkash outside the platform"*. After a moment the form suggests **"Sounds like Payment Scam"** (the report classifier). Submit it.
+2. Open **My Reports** in the sidebar to show the status tracker (Submitted, Under review, Resolved).
+3. Sign in as **admin@now.com** and open **User Reports**. The queue is sorted by the ML risk score, so the reports that need attention first are at the top:
+   - **Quick Earn BD** (about 99, high): six payment-scam complaints, scam language in messages, a one-day-old account.
+   - **Karim Traders** (about 98, high): fake-job complaints, and an earlier report was already confirmed.
+   - **Nusrat Jahan** (about 29, low) although she has three reports. The complaints are near-identical and come from accounts whose earlier reports were dismissed, and she has a clean history. Use this to show that **the model does not just count complaints**.
+4. Click a report. Walk through the **Fraud Risk Score**, the three model scores, the predicted report type, the **Detected Signals** (red raises the risk, green lowers it) and the features.
+5. The **Admin Decision** box marks the ML suggestion with "ML pick", but the admin decides: **Dismiss**, **Warn** or **Suspend**. A suspended user can no longer sign in, and **Lift suspension** undoes it. Every decision becomes a training label: Warn/Suspend = confirmed fraud, Dismiss = not fraud.
+
 ---
 
 ## 4. How the models work
@@ -112,6 +123,16 @@ Builds 19 behavioural features per account. Examples: account age, proposals per
 - **Rules** (transparent; they also generate the explanations), 15%
 
 Risk of 65 or more is **high**, 35–64 is **medium**, and below 35 is **low**.
+
+### User report analysis (`report_analysis.py`)
+Helps the admin decide which reports to investigate first. Three models:
+- **Report classification** (NLP): TF-IDF over words and character n-grams + **Logistic Regression** predicts the report type (Payment Scam, Fake Account, Fake Job, Harassment) from the description. Trained on a synthetic corpus (English and Banglish) plus every report an admin resolved with a confirmed type.
+- **Suspicious activity** (anomaly detection): an **Isolation Forest** over reports received and filed, report bursts, job posting and proposal rates, messaging and look-alike accounts (same phone number or near-identical email name).
+- **Fraud risk prediction** (supervised): **XGBoost** over 18 features. Examples: total reports, different reporters, previously confirmed and dismissed reports, account age, job posting frequency, completed jobs, transactions, message spam score, how similar the complaints are, reporter credibility, previous violations, and the account's fraud-detection score.
+
+The label is the **admin's verified decision** (Warn/Suspend = fraud, Dismiss = not fraud), never the number of complaints. Until enough real decisions exist, the model is bootstrapped with synthetic rows that include innocent users who were mass-reported and real frauds with only one report.
+
+Risk = 55% XGBoost + 20% Isolation Forest + 25% rules. The rules also produce the "Detected Signals", including signals that lower the risk (clean history, low reporter credibility, possible coordinated reporting).
 
 ### Proposal ranking (`proposal_ranking.py`)
 A **logistic-regression** model predicts P(proposal gets accepted) from 10 features: skill match, relevance of the cover letter, past ratings, hire rate, experience, budget fit, delivery time, cover-letter quality, profile completeness and fraud risk. The predicted probability is shown as "% Match". The model's coefficients produce the highlights and concerns.
@@ -146,7 +167,11 @@ With little real data, a simple, well-calibrated model generalises better and is
 
 | What | Where |
 |---|---|
-| ML models | `backend/app/ml/` (`matching.py`, `fraud.py`, `proposal_ranking.py`) |
+| ML models | `backend/app/ml/` (`matching.py`, `fraud.py`, `proposal_ranking.py`, `report_analysis.py`) |
+| User reports API | `backend/app/routers/user_reports.py` (`POST /reports/`, `GET /admin/reports/`, `POST /admin/reports/{id}/decision`) |
+| Demo reports | `backend/seed_reports.py` (also run by `seed.py` and `seed_ml_demo.py`) |
+| Report button & form | `frontend/src/components/ReportUserButton.tsx` (Messages, My Projects, Find Freelancers, Browse Jobs) |
+| Admin report review UI | `frontend/src/pages/admin/AdminReports.tsx`; users' own reports: `frontend/src/pages/shared/MyReports.tsx` |
 | ML API endpoints | `backend/app/routers/recommendations.py`, `fraud.py`, `reviews.py`, and `GET /proposals/job/{id}/ranked` in `proposals.py` |
 | Demo data for the ML features | `backend/seed_ml_demo.py` |
 | Buyer ranking & Find talent UI | `frontend/src/pages/buyer/MyProjects.tsx` |
