@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import Tilt from "./Tilt";
 import { FaLock, FaUsers, FaStar, FaBolt } from "react-icons/fa";
 import type { ReactNode } from "react";
 
@@ -42,10 +43,11 @@ const benefits: Benefit[] = [
 ];
 
 const fadeIn = {
-  hidden: { opacity: 0, y: 30 },
+  hidden: { opacity: 0, y: 30, rotateY: 70 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
+    rotateY: 0,
     transition: { delay: i * 0.12, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
   }),
 };
@@ -70,14 +72,16 @@ const WhyChooseUs = () => {
             whileInView="visible"
             viewport={{ once: true, amount: 0.15 }}
             variants={fadeIn}
-            className="group relative bg-white rounded-2xl border border-slate-200 p-6 text-left lift-card overflow-hidden"
+            style={{ transformPerspective: 900 }}
           >
+          <Tilt className="group bg-white rounded-2xl border border-slate-200 p-6 text-left overflow-hidden">
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-amber-400 opacity-0 group-hover:opacity-100 transition-opacity" />
             <div className={`w-12 h-12 mb-4 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 group-hover:-rotate-6 ${item.iconBg}`}>
               {item.icon}
             </div>
             <h3 className="text-sm font-semibold text-slate-800 mb-1.5">{item.title}</h3>
             <p className="text-sm text-slate-500 leading-relaxed">{item.description}</p>
+          </Tilt>
           </motion.div>
         ))}
       </div>

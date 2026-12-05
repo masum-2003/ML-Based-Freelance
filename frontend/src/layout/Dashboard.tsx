@@ -32,6 +32,27 @@ interface NavLinkItem {
   icon: React.ReactNode;
 }
 
+/**
+ * Each page swings in slightly in 3D. Perspective is only applied while the
+ * animation runs: a permanent perspective would break fixed-position modals.
+ */
+function PageEnter({ children }: { children: React.ReactNode }) {
+  const [entering, setEntering] = useState(true);
+  return (
+    <div style={entering ? { perspective: 1400 } : undefined}>
+      <motion.div
+        initial={{ opacity: 0, y: 28, rotateX: 8, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        style={{ transformOrigin: "50% 0%" }}
+        onAnimationComplete={() => setEntering(false)}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
 const Dashboard = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const { user, logout, loading } = useAuth();
@@ -244,9 +265,15 @@ const Dashboard = () => {
       </motion.aside>
 
       {/* Content area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="relative flex-1 flex flex-col overflow-hidden">
+        {/* Aurora: soft colour blobs drifting behind every page */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+          <div className="aurora-blob absolute -top-24 right-[10%] w-[420px] h-[420px] rounded-full bg-indigo-300/20 blur-3xl" />
+          <div className="aurora-blob absolute bottom-[-120px] left-[15%] w-[380px] h-[380px] rounded-full bg-violet-300/15 blur-3xl" style={{ animationDelay: "-8s" }} />
+          <div className="aurora-blob absolute top-1/3 right-[-80px] w-[300px] h-[300px] rounded-full bg-amber-200/20 blur-3xl" style={{ animationDelay: "-15s" }} />
+        </div>
         {/* Topbar */}
-        <header className="bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-6 py-3 flex items-center justify-between sticky top-0 z-30">
+        <header className="relative bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-6 py-3 flex items-center justify-between sticky top-0 z-30">
           <div>
             <h1 className="text-lg font-semibold text-slate-800 leading-tight">
               {roleName} Dashboard
@@ -269,13 +296,8 @@ const Dashboard = () => {
         </header>
 
         {/* Page content */}
-        <main className="dash-main flex-1 p-6 overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,_rgba(19,181,161,0.08)_0%,_transparent_55%)]">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-          >
+        <main className="dash-main relative flex-1 p-6 overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,_rgba(19,181,161,0.08)_0%,_transparent_55%)]">
+          <PageEnter key={location.pathname}>
             {pageInfo && (
               <div className="relative mb-6 overflow-hidden rounded-2xl bg-white border border-slate-200 shadow-sm px-5 py-4 flex items-center gap-4">
                 {/* Moving colour strip along the bottom */}
@@ -316,7 +338,7 @@ const Dashboard = () => {
               </div>
             )}
             <Outlet />
-          </motion.div>
+          </PageEnter>
         </main>
       </div>
     </div>
