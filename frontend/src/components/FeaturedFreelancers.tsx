@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Tilt from "./Tilt";
 import { motion } from "framer-motion";
 import apiClient, { getImageUrl } from "../lib/apiClient";
 
@@ -23,10 +24,12 @@ interface RawUser {
 }
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 40, scale: 0.9, rotateX: 25 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
+    scale: 1,
+    rotateX: 0,
     transition: { delay: i * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
   }),
 };
@@ -88,8 +91,9 @@ const FeaturedFreelancers = () => {
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.1 }}
                 variants={cardVariants}
-                className="group bg-white rounded-2xl border border-slate-200 overflow-hidden lift-card"
+                style={{ transformPerspective: 1000 }}
               >
+              <Tilt max={7} className="group bg-white rounded-2xl border border-slate-200 overflow-hidden">
                 <div className="relative overflow-hidden">
                   <img
                     src={freelancer.gigImage}
@@ -105,6 +109,7 @@ const FeaturedFreelancers = () => {
                     <span className="text-xs font-medium text-slate-400 group-hover:text-indigo-500 transition-colors">View profile <span className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
                   </div>
                 </div>
+              </Tilt>
               </motion.div>
             ))}
           </div>

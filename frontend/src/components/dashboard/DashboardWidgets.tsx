@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import CountUp from "react-countup";
+import Tilt from "../Tilt";
 
 /* ── Hero banner with rotating tips ───────────────────────────────────────── */
 
@@ -44,19 +45,23 @@ export function DashboardHero({
       <div className="absolute right-40 -bottom-24 w-56 h-56 rounded-full bg-amber-400/25 blur-3xl pointer-events-none" />
       <div className="absolute inset-0 opacity-[0.08] pointer-events-none" style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
 
-      {/* Floating icons */}
-      <div className="hidden md:block absolute right-10 top-1/2 -translate-y-1/2 w-56 h-36 pointer-events-none" aria-hidden="true">
-        {icons.slice(0, 4).map((icon, i) => (
-          <motion.div
+      {/* Spinning glass cube with the page's icons, plus orbiting dots */}
+      <div className="hidden md:flex absolute right-16 top-1/2 -translate-y-1/2 w-48 h-48 items-center justify-center pointer-events-none" style={{ perspective: 700 }} aria-hidden="true">
+        <div className="cube-3d">
+          {[...icons.slice(0, 4), <span key="c" className="font-black text-2xl">C</span>, icons[0]].map((icon, i) => (
+            <span key={i}>{icon}</span>
+          ))}
+        </div>
+        {[0, 1, 2].map((i) => (
+          <motion.span
             key={i}
-            className="absolute w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white shadow-lg"
-            style={{ left: `${[8, 55, 30, 80][i]}%`, top: `${[10, 0, 58, 55][i]}%` }}
-            animate={{ y: [0, -10, 0], rotate: [0, i % 2 ? 6 : -6, 0] }}
-            transition={{ duration: 4 + i, repeat: Infinity, ease: "easeInOut", delay: i * 0.6 }}
-          >
-            {icon}
-          </motion.div>
+            className="absolute w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_12px_rgba(255,175,154,0.9)]"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 6 + i * 2, repeat: Infinity, ease: "linear", delay: i * 0.7 }}
+            style={{ originX: `${-60 - i * 10}px`, originY: "0px", left: "50%", top: "50%", x: 70 + i * 10 }}
+          />
         ))}
+        <div className="absolute bottom-0 w-28 h-5 rounded-[50%] bg-black/20 blur-md" />
       </div>
 
       <div className="relative md:max-w-[60%]">
@@ -133,12 +138,14 @@ export function StatCard({
   const tone = TONES[index % TONES.length];
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 + index * 0.08, duration: 0.45 }}
+      initial={{ opacity: 0, y: 30, rotateX: -40 }}
+      animate={{ opacity: 1, y: 0, rotateX: 0 }}
+      transition={{ delay: 0.1 + index * 0.08, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      style={{ transformPerspective: 900 }}
       onClick={onClick}
-      className={`group relative overflow-hidden bg-white rounded-2xl border border-slate-200 p-5 lift-card ${onClick ? "cursor-pointer" : ""}`}
+      className={onClick ? "cursor-pointer" : ""}
     >
+    <Tilt max={8} className="group relative overflow-hidden bg-white rounded-2xl border border-slate-200 p-5">
       <div className={`absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r ${tone.bar} scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500`} />
       <div className="flex items-start justify-between">
         <div className={`w-11 h-11 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6 ${tone.tile}`}>
@@ -150,6 +157,7 @@ export function StatCard({
         <CountUp end={value} duration={1.6} decimals={decimals} prefix={prefix} separator="," />
       </p>
       <p className="text-xs text-slate-500 mt-0.5">{label}</p>
+    </Tilt>
     </motion.div>
   );
 }

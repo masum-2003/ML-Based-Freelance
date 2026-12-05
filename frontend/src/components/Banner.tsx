@@ -1,9 +1,12 @@
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, type MotionValue } from "framer-motion";
 import { FaBolt, FaBriefcase, FaCheckCircle, FaGavel, FaStar, FaWallet } from "react-icons/fa";
 import useAuth from "../hooks/useAuth";
 import useRole from "../hooks/useRole";
+
+// The WebGL globe is loaded separately so it doesn't slow down the first paint
+const HeroGlobe = lazy(() => import("./three/HeroGlobe"));
 
 // Staggered container — children animate in sequence
 const heroContainer = {
@@ -63,18 +66,23 @@ const floatAnim = (delay: number, distance = 10) => ({
   transition: { duration: 5, repeat: Infinity, ease: "easeInOut" as const, delay },
 });
 
-function HeroPreview() {
+function HeroPreview({ rotateX, rotateY }: { rotateX: MotionValue<number>; rotateY: MotionValue<number> }) {
   const tick = useTicker(3200);
   const showThirdBid = tick % 2 === 1;
   const event = LIVE_EVENTS[tick % LIVE_EVENTS.length];
   return (
-    <div className="relative w-full max-w-md h-[460px] mx-auto select-none" aria-hidden="true">
+    <motion.div
+      className="relative w-full max-w-md h-[460px] mx-auto select-none"
+      style={{ rotateX, rotateY, transformStyle: "preserve-3d", transformPerspective: 1100 }}
+      aria-hidden="true"
+    >
       {/* Main card: a project with incoming bids */}
       <motion.div
         initial={{ opacity: 0, y: 30, rotate: -2 }}
         animate={{ opacity: 1, y: 0, rotate: -2 }}
         transition={{ delay: 0.5, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         className="absolute left-4 right-4 top-12"
+        style={{ z: 20 }}
       >
         <motion.div {...floatAnim(0, 8)} className="bg-white/95 backdrop-blur rounded-2xl shadow-2xl shadow-indigo-950/50 p-5 text-left">
           <div className="flex items-center justify-between mb-3">
@@ -134,6 +142,7 @@ function HeroPreview() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.9, duration: 0.6 }}
         className="absolute -right-2 top-0"
+        style={{ z: 110 }}
       >
         <motion.div {...floatAnim(1, 12)} className="flex items-center gap-2 bg-gradient-to-r from-emerald-400 to-teal-500 text-white rounded-xl px-4 py-2.5 shadow-xl shadow-emerald-900/30">
           <FaBolt size={12} />
@@ -147,6 +156,7 @@ function HeroPreview() {
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 1.1, duration: 0.6 }}
         className="absolute -left-4 bottom-16"
+        style={{ z: 80 }}
       >
         <motion.div {...floatAnim(2, 10)}>
           <AnimatePresence mode="wait">
@@ -177,6 +187,7 @@ function HeroPreview() {
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 1.3, duration: 0.6 }}
         className="absolute right-0 bottom-4"
+        style={{ z: 60 }}
       >
         <motion.div {...floatAnim(3, 8)} className="flex items-center gap-1.5 bg-slate-900/80 backdrop-blur border border-white/10 rounded-xl px-4 py-2.5 shadow-xl">
           {[0, 1, 2, 3, 4].map((i) => (
@@ -185,7 +196,7 @@ function HeroPreview() {
           <span className="text-xs font-semibold text-white ml-1">5.0 review</span>
         </motion.div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -193,8 +204,33 @@ export default function Banner() {
   const { user } = useAuth();
   const { role } = useRole();
 
+  // Mouse position drives the spotlight and the 3D tilt of the preview cards
+  const mouseX = useMotionValue(50);
+  const mouseY = useMotionValue(40);
+  const tiltX = useSpring(0, { stiffness: 120, damping: 18 });
+  const tiltY = useSpring(0, { stiffness: 120, damping: 18 });
+  const spotlight = useMotionTemplate`radial-gradient(600px circle at ${mouseX}% ${mouseY}%, rgba(43,210,185,0.14), transparent 60%)`;
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    mouseX.set(px * 100);
+    mouseY.set(py * 100);
+    tiltY.set((px - 0.5) * 16);
+    tiltX.set(-(py - 0.5) * 12);
+  };
+
   return (
-    <div className="relative bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-900 min-h-screen flex items-center px-4 md:px-10 pt-24 pb-20 overflow-hidden">
+    <div
+      onPointerMove={onPointerMove}
+      className="relative bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-900 min-h-screen flex items-center px-4 md:px-10 pt-24 pb-20 overflow-hidden"
+    >
+      {/* Spotlight that follows the mouse */}
+      <motion.div className="absolute inset-0 pointer-events-none" style={{ background: spotlight }} />
+      {/* 3D globe: full background on small screens, right half on large screens */}
+      <Suspense fallback={null}>
+        <HeroGlobe className="hero-globe absolute pointer-events-none inset-0 opacity-30 lg:opacity-100 lg:left-auto lg:w-[60%] lg:right-[-4%]" />
+      </Suspense>
       {/* Slowly drifting colour blobs */}
       <motion.div
         className="absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full bg-indigo-600/30 blur-3xl pointer-events-none"
@@ -316,9 +352,11 @@ export default function Banner() {
         </motion.div>
       </motion.div>
 
-      {/* Feature preview, desktop only */}
+      {/* Feature preview in front of the globe, desktop only */}
       <div className="hidden lg:block">
-        <HeroPreview />
+        <div className="scale-[0.86] translate-y-24 -translate-x-10">
+          <HeroPreview rotateX={tiltX} rotateY={tiltY} />
+        </div>
       </div>
       </div>
 

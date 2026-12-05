@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import Tilt from "./Tilt";
 import { FaUserPlus, FaSearch, FaHandshake, FaRocket } from "react-icons/fa";
 import type { ReactNode } from "react";
 
@@ -42,10 +43,11 @@ const steps: Step[] = [
 ];
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
+  hidden: { opacity: 0, y: 40, rotateX: -65 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
+    rotateX: 0,
     transition: { delay: i * 0.12, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
   }),
 };
@@ -72,14 +74,16 @@ const HowItWorks = () => {
             whileInView="visible"
             viewport={{ once: true, amount: 0.15 }}
             variants={itemVariants}
-            className="relative bg-white rounded-2xl border border-slate-200 p-6 text-center lift-card"
+            style={{ transformPerspective: 900, transformOrigin: "bottom center" }}
           >
+          <Tilt className="relative bg-white rounded-2xl border border-slate-200 p-6 text-center">
             <span className="absolute top-4 right-4 text-[11px] font-bold text-white bg-gradient-to-br from-indigo-500 to-violet-500 w-6 h-6 rounded-full flex items-center justify-center shadow-md shadow-indigo-500/30">{step.id}</span>
             <div className={`w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center ring-8 ring-white ${step.lightBg}`}>
               {step.icon}
             </div>
             <h3 className="text-sm font-semibold text-slate-800 mb-1.5">{step.title}</h3>
             <p className="text-sm text-slate-500 leading-relaxed">{step.description}</p>
+          </Tilt>
           </motion.div>
         ))}
       </div>
