@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.database.session import Base, SessionLocal, engine
+from app.database.sync_schema import sync_schema
 from app.models import Gig, Job, Message, Proposal, Review, User
 from seed_reports import seed_reports
 
@@ -67,6 +68,7 @@ def seed_ml_demo(db: Session | None = None) -> None:
     owns_session = db is None
     if owns_session:
         Base.metadata.create_all(bind=engine)
+        sync_schema(engine, Base)  # add columns introduced after the database was created
         db = SessionLocal()
 
     try:

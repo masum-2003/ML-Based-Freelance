@@ -50,7 +50,7 @@ def seed_reports(db: Session | None = None) -> None:
         }.items()}
         missing = [k for k, v in u.items() if v is None]
         if missing:
-            print(f"⚠  Demo users missing ({', '.join(missing)}). Run `python seed.py` first.")
+            print(f"⚠  Demo users missing ({', '.join(missing)}). Run `python seed_ml_demo.py` (it also adds these reports).")
             return
 
         print("\n🚨 Seeding user reports...")
