@@ -1,0 +1,66 @@
+\begin{center}
+    \section*{\fontsize{20}{20}\selectfont Chapter 2}
+\end{center}
+\vspace{10mm}
+\section{Background Study}
+
+Before designing CreativeHut we studied how popular freelancing marketplaces work and what research says about the problems we want to solve: matching people with work, building trust through reputation, and detecting fraud. This chapter summarises existing applications and related literature, and then analyses the gaps that motivated our design.
+
+\subsection{Existing Application Study}
+
+\paragraph{Upwork.} Upwork \cite{upwork} is one of the largest general freelancing marketplaces. Clients post jobs, freelancers submit proposals, and contracts can be hourly or fixed-price with milestone payments. Upwork offers a ``best match'' ordering of jobs and proposals and shows reputation information such as job success and badges. Freelancers usually do not see the amounts that competitors have bid, and skills on a profile are mainly self-declared.
+
+\paragraph{Fiverr.} Fiverr \cite{fiverr} follows a gig-based model: freelancers publish fixed packages (``gigs'') and buyers purchase them directly. Seller levels and reviews serve as reputation signals. The gig model suits small, well-defined services, but it is less suited to custom projects in which a buyer wants to compare several competing offers.
+
+\paragraph{Freelancer.com.} Freelancer.com \cite{freelancercom} is built around open bidding on projects. Bids are visible on the project page, which helps freelancers price their work, and optional exams let freelancers demonstrate knowledge. Ranking and fraud handling are performed internally by the platform and are not explained to users.
+
+\paragraph{Research on online labour markets.} Horton \cite{horton2010online} described online labour markets as a new kind of economic institution and discussed the information problems between buyers and sellers. K{\"a}ssi and Lehdonvirta \cite{kassi2018online} built the Online Labour Index and showed the rapid growth of the online gig economy, with South Asian countries among the largest suppliers of workers. Kokkodis and Ipeirotis \cite{kokkodis2016reputation} showed that reputation earned in one category of work only partly transfers to another, which supports category-aware matching. Resnick et al. \cite{resnick2000reputation} explained how reputation systems build trust between strangers and how they can be manipulated.
+
+\paragraph{Research on recommendation.} Content-based recommenders represent items and users by their text and compare them, commonly using TF-IDF term weighting \cite{salton1988term, lops2011content}. Burke \cite{burke2002hybrid} surveyed hybrid recommenders, which combine several techniques (for example, content similarity and historical behaviour) to overcome the cold-start problem of each single technique. Our matching engine follows this hybrid approach.
+
+\paragraph{Research on fraud and anomaly detection.} Jindal and Liu \cite{jindal2008opinion} showed that fake reviews (opinion spam) can be detected from textual and behavioural features, and Mukherjee et al. \cite{mukherjee2012spotting} showed that fake reviewers often act in groups whose reviews are similar and close in time. These ideas inspired our ``review velocity'', ``repeat reviewer'' and ``coordinated reporting'' signals. Chandola et al. \cite{chandola2009anomaly} surveyed anomaly detection, and Liu et al. \cite{liu2008isolation} proposed the Isolation Forest, which isolates unusual points with random partitions and needs no labels. For supervised prediction, gradient-boosted trees such as XGBoost \cite{chen2016xgboost} and Random Forests \cite{breiman2001random} perform well on tabular data, while logistic regression \cite{hosmer2013applied} remains popular because its coefficients are easy to interpret. All models in this project are implemented with scikit-learn \cite{pedregosa2011scikit} and the XGBoost library.
+
+\subsection{Existing Application Analysis}
+
+Table \ref{tab:existing} compares the main features of the studied platforms with CreativeHut. The comparison is based on publicly visible features at the time of writing; internal tools of the platforms may differ.
+
+\begin{table}[htbp]
+\caption{Feature comparison of existing platforms and CreativeHut}
+\label{tab:existing}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|c|}
+\hline
+\textbf{Feature} & \textbf{Upwork} & \textbf{Fiverr} & \textbf{Freelancer} & \textbf{CreativeHut} \\
+\hline
+Buyers post projects and receive bids & Yes & Limited & Yes & Yes \\
+\hline
+Freelancers see competing bid amounts & No & -- & Yes & Yes \\
+\hline
+Ranked proposals with an explained ``\% Match'' & Ranking only & -- & Ranking only & Yes \\
+\hline
+Job recommendations with reasons and skills to learn & Partial & -- & Partial & Yes \\
+\hline
+Skill verification required before a skill is listed & No & Optional & Optional & Yes \\
+\hline
+User reports analysed by ML and ranked for admins & Internal & Internal & Internal & Yes, explained \\
+\hline
+Admin decisions used as training labels & Not disclosed & Not disclosed & Not disclosed & Yes \\
+\hline
+Wallet in BDT with a Bangladeshi payment gateway & No & No & No & Yes \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+From this analysis we identified the following gaps:
+\begin{itemize}
+    \item \textbf{Opaque ranking.} Large platforms rank jobs and proposals, but users rarely see why a proposal is ranked higher. Explanations such as ``covers 4/4 required skills'' or ``bid is far below your budget'' help buyers trust the ranking.
+    \item \textbf{Unverified skills.} When skills are self-declared, buyers cannot rely on them, and newcomers cannot prove what they know.
+    \item \textbf{Complaint counting.} A moderation process that simply counts complaints is unfair to honest users who are targeted by coordinated false reports, and it is slow to catch new scammers who have only one complaint so far.
+    \item \textbf{Local context.} International platforms are not designed around BDT payments, local mobile wallets or scam phrases that are common in Bangladesh.
+\end{itemize}
+
+\subsection*{Summary}
+This chapter reviewed Upwork, Fiverr and Freelancer.com together with research on online labour markets, recommender systems, reputation and fraud detection. The analysis showed that existing platforms offer limited explanations, rely on self-declared skills, keep fraud handling hidden, and are not tailored to the Bangladeshi context. CreativeHut is designed to fill these gaps.

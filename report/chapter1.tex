@@ -1,0 +1,60 @@
+\begin{center}
+    \section*{\fontsize{20}{20}\selectfont Chapter 1}
+\end{center}
+\vspace{10mm}
+\section{Introduction}
+
+Online freelancing has changed the way people find work. A designer in Dhaka can now build a logo for a shop in Chattogram, and a developer can deliver an e-commerce website to a client they have never met. Studies of online labour markets show that this kind of work keeps growing worldwide and that South Asia supplies a large share of the workforce \cite{kassi2018online, horton2010online}. In practice, however, both sides of a freelancing marketplace make decisions with very little information. A client who posts a project may receive many proposals and has to guess who is genuinely qualified. A freelancer has to compete without knowing how others have priced the same job. Both sides are exposed to scams: payments demanded in advance outside the platform, fake accounts with copied portfolios, job posts that only collect a ``registration fee'', and harassment.
+
+This project, \textit{CreativeHut}, is a full-stack freelancing marketplace designed for Bangladeshi freelancers and clients. Besides the usual features of a marketplace (posting jobs, publishing gigs, bidding, messaging, a wallet and payments), it uses machine learning (ML) at the points where users and administrators have to make a judgement. ML recommends jobs and freelancers, ranks proposals by their predicted chance of success, detects suspicious accounts, and analyses user complaints so that the administrator knows which reports to investigate first. A short skill test makes sure that the skills shown on a profile are not just self-declared. Throughout the system, ML gives recommendations and explanations, while people keep the final decision.
+
+\subsection{Problem Statement}
+Existing general-purpose marketplaces leave three important decisions almost entirely to the users:
+\begin{itemize}
+    \item \textbf{Choosing the right freelancer.} Buyers must read every proposal and compare skills, budgets, delivery times and ratings by hand. Freelancers see a long list of jobs without knowing which ones fit their profile.
+    \item \textbf{Trusting a profile.} Skills on a profile are self-declared, and ratings can be inflated by review farms.
+    \item \textbf{Handling fraud reports.} When users complain about each other, the administrator receives an unordered list of reports. Counting complaints is misleading: a real scammer may have only one report so far, while an honest freelancer can be mass-reported by competitors.
+\end{itemize}
+The problem addressed in this project is to build a working marketplace that supports these decisions with explainable ML, so that buyers find suitable freelancers faster, freelancers bid more effectively, and administrators handle fraud reports in order of real risk.
+
+\subsection{Problem Background}
+Recommender systems have long been used to match users with items. Content-based methods compare the text of items and user profiles, for example with TF-IDF weighting \cite{salton1988term, lops2011content}, while hybrid systems combine several signals to overcome the weaknesses of each one \cite{burke2002hybrid}. In freelancing, a freelancer's past performance and reputation strongly influence whether they are hired \cite{kokkodis2016reputation, resnick2000reputation}.
+
+Fraud and abuse are a well-known problem on platforms that rely on user-generated content. Research on opinion spam and fake reviewer groups has shown that fraudulent behaviour leaves patterns in text, timing and relationships between accounts \cite{jindal2008opinion, mukherjee2012spotting}. Anomaly detection methods such as the Isolation Forest can find unusual behaviour without labelled data \cite{liu2008isolation, chandola2009anomaly}, while supervised gradient-boosted trees such as XGBoost learn from verified examples \cite{chen2016xgboost}. In Bangladesh, payments through mobile financial services and requests to move a conversation to WhatsApp are common, and scammers frequently exploit them. A marketplace for this context therefore needs fraud signals that understand local payment and contact patterns, including messages written in ``Banglish'' (Bangla written with English letters).
+
+\subsection{Objectives}
+The main objectives of this project are:
+ \begin{itemize}
+    \item To develop a complete freelancing marketplace with separate dashboards for buyers, freelancers and administrators.
+    \item To implement a transparent bidding workflow in which buyers post projects with a budget and deadline, and freelancers place bids after seeing the existing bids.
+    \item To recommend relevant jobs to freelancers and suitable freelancers to buyers using a hybrid content-based recommender.
+    \item To rank proposals by their predicted probability of being accepted and explain each score.
+    \item To verify freelancer skills with short multiple-choice tests before the skills appear on a profile.
+    \item To detect suspicious accounts and analyse user fraud reports with ML, so that the administrator can prioritise investigations while keeping the final decision.
+    \item To provide a modern, responsive and animated user interface, together with a wallet connected to a local payment gateway.
+ \end{itemize}
+
+\subsection{Motivations}
+Many students and young professionals in Bangladesh start their careers through freelancing, and many small businesses look for affordable local talent. The same difficulties come up repeatedly in freelancing communities: clients cannot tell good proposals from copy-pasted ones, newcomers cannot prove their skills, and scams that ask for ``advance payment'' or a ``registration fee'' are common. We were motivated to build a marketplace that tackles these problems directly, and to show how machine learning can be used responsibly: to rank, explain and recommend, rather than to make automatic decisions about people.
+
+\subsection{Significance of the Project}
+The project is significant in several ways. For buyers, ranked proposals with a ``\% Match'' score and short explanations reduce the time needed to choose a freelancer. For freelancers, job recommendations, visible competing bids and verified skill badges help them compete fairly. For administrators, an ML-prioritised report queue directs limited moderation time to the riskiest cases first, and the explanations make it easier to justify each decision. Because the administrator's decisions become training labels, the system improves as it is used. Finally, the project demonstrates a practical cold-start strategy: models start from carefully designed synthetic data and gradually learn from real, verified outcomes.
+
+\subsection{Project Contribution}
+The main contributions of this project are:
+
+\begin{itemize}
+    \item A full-stack marketplace (React, FastAPI, PostgreSQL) with job posting, competitive bidding, gigs, messaging, wallet and SSLCommerz payments, courses, and role-based dashboards.
+    \item A hybrid job--freelancer recommender combining TF-IDF text similarity, fuzzy skill overlap, hiring history, category experience and reputation.
+    \item A proposal-ranking model (logistic regression over ten features) that predicts the probability of a proposal being accepted and explains the main reasons.
+    \item A skill-verification module with fourteen ten-question MCQ tests, server-side grading and a retry cool-down.
+    \item An account-level fraud detector that blends XGBoost, Isolation Forest and explainable rules.
+    \item A user-report system with three ML components (report classification, suspicious-activity detection and fraud-risk prediction) that ranks the administrator's review queue, shows detected signals that raise or lower the risk, and learns from verified decisions instead of complaint counts.
+    \item A responsive interface with 3D and motion design (a WebGL globe, 3D carousels and animated dashboards).
+\end{itemize}
+
+\subsection{Project Organization}
+The rest of this report is organised as follows. Chapter 2 reviews existing freelancing platforms and related research, and analyses their limitations. Chapter 3 presents the system analysis and design, including the architecture, ER and UML diagrams, requirements, data and the ML algorithms. Chapter 4 describes the implementation, the database, the user interface and the evaluation of the ML models, and compares CreativeHut with existing applications. Chapter 5 discusses standards, social impact, ethics, challenges, constraints and the project timeline. Chapter 6 concludes the report with limitations and future work.
+
+\subsection*{Summary}
+This chapter introduced the problem of making informed decisions on freelancing marketplaces: choosing freelancers, trusting skills and handling fraud reports. It explained the background, objectives and motivation of CreativeHut, highlighted its significance and contributions, and outlined the organisation of the report.

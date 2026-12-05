@@ -1,0 +1,400 @@
+\begin{center}
+    \section*{\fontsize{20}{20}\selectfont Chapter 3}
+\end{center}
+\vspace{10mm}
+\section{System Analysis and Design}
+
+CreativeHut follows a three-tier client--server architecture (Figure \ref{fig:architecture}). The presentation tier is a React single-page application (SPA) that talks to a REST API. The application tier is a FastAPI service organised into routers (HTTP endpoints), services (business rules), repositories (database access) and an ML package. The data tier is a PostgreSQL database accessed through the SQLAlchemy ORM. External services provide payments (SSLCommerz), image hosting (Cloudinary) and email (SMTP). The ML package does not use a separate server: it reads a consistent, read-only snapshot of the database, trains its models in memory within a few seconds, caches them, and retrains automatically whenever relevant data changes (for example a new proposal, review, report or admin decision).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    font=\small,
+    box/.style={draw, rounded corners=3pt, align=center, minimum height=9mm, inner sep=4pt, fill=white},
+    tier/.style={draw, dashed, rounded corners=6pt, inner sep=7pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+% Presentation tier
+\node[box, fill=teal!8, minimum width=3.0cm] (buyer) {Buyer\\dashboard};
+\node[box, fill=teal!8, minimum width=3.0cm, right=4mm of buyer] (free) {Freelancer\\dashboard};
+\node[box, fill=teal!8, minimum width=3.0cm, right=4mm of free] (admin) {Admin\\dashboard};
+\node[box, fill=teal!8, minimum width=9.8cm, above=4mm of free] (spa) {React 19 + TypeScript SPA (Vite, Tailwind CSS, Framer Motion, three.js)};
+\node[tier, fit=(spa)(buyer)(admin), label={[font=\small\bfseries]left:\rotatebox{90}{Presentation}}] (t1) {};
+
+% Application tier
+\node[box, fill=blue!7, minimum width=9.8cm, below=13mm of free] (api) {FastAPI REST API: routers $\rightarrow$ services $\rightarrow$ repositories (JWT authentication)};
+\node[box, fill=orange!10, minimum width=3.0cm, below=4mm of api.south west, anchor=north west] (match) {Matching \&\\proposal ranking};
+\node[box, fill=orange!10, minimum width=3.0cm, right=4mm of match] (fraud) {Fraud detection\\(XGBoost, iForest)};
+\node[box, fill=orange!10, minimum width=3.0cm, right=4mm of fraud] (rep) {Report analysis\\(NLP + risk model)};
+\node[tier, fit=(api)(match)(rep), label={[font=\small\bfseries]left:\rotatebox{90}{Application}}] (t2) {};
+
+% Data tier
+\node[box, fill=gray!10, minimum width=4.6cm, below=13mm of fraud.south west, anchor=north] (db) {PostgreSQL\\(SQLAlchemy ORM)};
+\node[box, fill=gray!10, minimum width=4.6cm, right=6mm of db] (ext) {SSLCommerz, Cloudinary,\\SMTP email};
+\node[tier, fit=(db)(ext), label={[font=\small\bfseries]left:\rotatebox{90}{Data}}] (t3) {};
+
+\draw[arr, <->] (t1.south) -- node[right, font=\footnotesize]{HTTPS / JSON (Axios)} (api.north);
+\draw[arr, <->] (db.north) -- ++(0,0.65);
+\draw[arr, <->] (ext.north) -- ++(0,0.65);
+\end{tikzpicture}
+\caption{Three-tier architecture of CreativeHut.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{ER/UML Diagram}
+
+\paragraph{Entity Relationship diagram.} Figure \ref{fig:er} shows the main entities. A \textit{User} has a role (buyer, freelancer or admin). Buyers own \textit{Jobs}; freelancers send \textit{Proposals} (bids) to jobs; an accepted proposal can receive one \textit{Review}. Freelancers publish \textit{Gigs} and take \textit{SkillAttempts}. Every user has one \textit{Wallet} with many \textit{WalletTransactions}, sends and receives \textit{Messages}, may enrol in \textit{Courses}, and can file or receive \textit{UserReports}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    ent/.style={draw, rectangle split, rectangle split parts=2, rounded corners=2pt, fill=white, align=left, text width=2.5cm,
+                rectangle split part fill={teal!15, white}},
+    rel/.style={thick},
+    card/.style={font=\scriptsize\bfseries, fill=white, inner sep=1pt}
+]
+\node[ent] (txn) at (-5.4,3.3) {\textbf{wallet\_transactions}\nodepart{two}id (PK)\\wallet\_id (FK)\\amount, type\\reference\_id};
+\node[ent] (wallet) at (-5.4,0) {\textbf{wallets}\nodepart{two}id (PK)\\user\_id (FK, unique)\\balance};
+\node[ent] (msg) at (-5.4,-3.4) {\textbf{messages}\nodepart{two}id (PK)\\sender\_id (FK)\\receiver\_id (FK)\\content, is\_read};
+\node[ent] (course) at (-1.8,6.4) {\textbf{courses}\nodepart{two}id (PK)\\title, price\\instructor};
+\node[ent] (enrol) at (-1.8,3.3) {\textbf{enrollments}\nodepart{two}id (PK)\\user\_id (FK)\\course\_id (FK)};
+\node[ent] (user) at (-1.8,0) {\textbf{users}\nodepart{two}id (PK)\\name, email, role\\skills, bio\\is\_verified, fraud\_label\\is\_suspended\\warning\_count};
+\node[ent] (report) at (-1.8,-3.9) {\textbf{user\_reports}\nodepart{two}id (PK)\\reporter\_id (FK)\\reported\_user\_id (FK)\\job\_id (FK), category\\description, status\\admin\_action, confirmed};
+\node[ent] (job) at (1.8,3.3) {\textbf{jobs}\nodepart{two}id (PK)\\buyer\_id (FK)\\title, category, skills\\budget\_min/max\\deadline};
+\node[ent] (gig) at (1.8,0) {\textbf{gigs}\nodepart{two}id (PK)\\user\_id (FK)\\title, category\\price, delivery};
+\node[ent] (skill) at (1.8,-3.4) {\textbf{skill\_attempts}\nodepart{two}id (PK)\\user\_id (FK)\\skill, score\\passed};
+\node[ent] (prop) at (5.4,3.3) {\textbf{proposals}\nodepart{two}id (PK)\\job\_id (FK)\\freelancer\_id (FK)\\bid\_amount\\delivery\_days\\cover\_letter, status};
+\node[ent] (review) at (5.4,-0.6) {\textbf{reviews}\nodepart{two}id (PK)\\proposal\_id (FK, unique)\\buyer\_id (FK)\\freelancer\_id (FK)\\rating, comment};
+
+\draw[rel] (wallet) -- node[card, pos=0.25]{1} node[card, pos=0.75]{N} (txn);
+\draw[rel] (user) -- node[card, pos=0.25]{1} node[card, pos=0.75]{1} (wallet);
+\draw[rel] (user) -- node[card, pos=0.2]{1} node[card, pos=0.8]{N} (msg);
+\draw[rel] (course) -- node[card, pos=0.25]{1} node[card, pos=0.75]{N} (enrol);
+\draw[rel] (user) -- node[card, pos=0.25]{1} node[card, pos=0.75]{N} (enrol);
+\draw[rel] (user) -- node[card, pos=0.2]{1} node[card, pos=0.75]{N} (report);
+\draw[rel] (user) -- node[card, pos=0.2]{1} node[card, pos=0.8]{N} (job);
+\draw[rel] (user) -- node[card, pos=0.25]{1} node[card, pos=0.75]{N} (gig);
+\draw[rel] (user) -- node[card, pos=0.2]{1} node[card, pos=0.8]{N} (skill);
+\draw[rel] (job) -- node[card, pos=0.25]{1} node[card, pos=0.75]{N} (prop);
+\draw[rel] (user.north east) .. controls (1.8,1.7) .. node[card, pos=0.1]{1} node[card, pos=0.9]{N} (prop.south west);
+\draw[rel] (prop) -- node[card, pos=0.25]{1} node[card, pos=0.75]{0..1} (review);
+\end{tikzpicture}
+\caption{Entity Relationship diagram of the main tables.}
+\label{fig:er}
+\end{figure}
+
+\paragraph{Use case diagram.} Figure \ref{fig:usecase} summarises what each actor can do. Buyers and freelancers share messaging, wallet and reporting, while the administrator manages users, payouts, fraud detection and the report review queue.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    uc/.style={draw, ellipse, minimum width=3.9cm, minimum height=6.5mm, fill=teal!6, align=center, inner sep=0pt},
+    actor/.style={draw, rounded corners=3pt, fill=orange!12, minimum width=1.7cm, minimum height=8mm, font=\small\bfseries},
+    link/.style={thin, gray!70!black}
+]
+\node[actor] (b) at (-6.4,2.8) {Buyer};
+\node[actor] (f) at (-6.4,-3.2) {Freelancer};
+\node[actor] (a) at (6.4,0.4) {Admin};
+
+\node[uc] (u1) at (-2.4,5.0) {Post job with budget};
+\node[uc] (u2) at (-2.4,4.1) {View ranked proposals};
+\node[uc] (u3) at (-2.4,3.2) {Accept / reject bid, pay};
+\node[uc] (u4) at (-2.4,2.3) {Find freelancers};
+\node[uc] (u5) at (-2.4,1.4) {Rate freelancer};
+\node[uc, fill=orange!8] (s1) at (-2.4,0.3) {Message users};
+\node[uc, fill=orange!8] (s2) at (-2.4,-0.6) {Deposit / withdraw};
+\node[uc, fill=orange!8] (s3) at (-2.4,-1.5) {Report a user};
+\node[uc] (v1) at (-2.4,-2.6) {Browse recommended jobs};
+\node[uc] (v2) at (-2.4,-3.5) {Submit bid (sees bids)};
+\node[uc] (v3) at (-2.4,-4.4) {Pass skill test};
+\node[uc] (v4) at (-2.4,-5.3) {Create gigs};
+
+\node[uc, fill=blue!6] (a1) at (2.4,2.4) {Manage users};
+\node[uc, fill=blue!6] (a2) at (2.4,1.4) {Review fraud detection};
+\node[uc, fill=blue!6] (a3) at (2.4,0.4) {Review ML-ranked reports};
+\node[uc, fill=blue!6] (a4) at (2.4,-0.6) {Dismiss / warn / suspend};
+\node[uc, fill=blue!6] (a5) at (2.4,-1.6) {Process payouts};
+
+\foreach \u in {u1,u2,u3,u4,u5,s1,s2,s3} \draw[link] (b.east) -- (\u.west);
+\foreach \u in {s1,s2,s3,v1,v2,v3,v4} \draw[link] (f.east) -- (\u.west);
+\foreach \u in {a1,a2,a3,a4,a5} \draw[link] (a.west) -- (\u.east);
+\node[draw, rounded corners=6pt, dashed, fit=(u1)(v4)(a1)(a5), inner sep=8pt, label={[font=\small\bfseries]above:CreativeHut}] {};
+\end{tikzpicture}
+\caption{Use case diagram.}
+\label{fig:usecase}
+\end{figure}
+
+\paragraph{Activity diagram of the bidding workflow.} Figure \ref{fig:activity} shows how a project moves from posting to payment. The buyer posts a project; freelancers open it, see the current bids (with the lowest and average bid) and submit their own bid; the buyer views the bids ranked by the ML model and accepts one; on acceptance the bid amount moves from the buyer's wallet to the freelancer's wallet, and after delivery the buyer can rate the freelancer, which feeds back into the models.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize, node distance=4.5mm,
+    act/.style={draw, rounded corners=6pt, fill=teal!7, minimum width=4.6cm, minimum height=6.5mm, align=center},
+    dec/.style={draw, diamond, aspect=2.4, fill=orange!12, align=center, inner sep=1pt},
+    arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[circle, fill=black, minimum size=3mm] (s) {};
+\node[act, below=of s] (p1) {Buyer posts project (budget, deadline, skills)};
+\node[act, below=of p1] (p2) {Freelancer opens job from Browse Jobs};
+\node[act, below=of p2] (p3) {Freelancer sees current bids, lowest \& average};
+\node[act, below=of p3] (p4) {Freelancer submits bid (amount, days, proposal)};
+\node[act, below=of p4] (p5) {Buyer views bids ranked by ``\% Match''};
+\node[dec, below=of p5] (d1) {Accept?};
+\node[act, below=6mm of d1] (p6) {Wallet transfer: buyer $\rightarrow$ freelancer};
+\node[act, below=of p6] (p7) {Buyer rates freelancer (1--5 stars)};
+\node[act, right=12mm of d1] (p8) {Proposal rejected};
+\node[circle, draw, inner sep=1.4pt, below=of p7] (e) {\tikz\fill (0,0) circle (1.4mm);};
+\draw[arr] (s) -- (p1); \draw[arr] (p1) -- (p2); \draw[arr] (p2) -- (p3); \draw[arr] (p3) -- (p4);
+\draw[arr] (p4) -- (p5); \draw[arr] (p5) -- (d1); \draw[arr] (d1) -- node[right]{yes} (p6);
+\draw[arr] (d1) -- node[above]{no} (p8); \draw[arr] (p6) -- (p7); \draw[arr] (p7) -- (e);
+\end{tikzpicture}
+\caption{Activity diagram of the bidding and hiring workflow.}
+\label{fig:activity}
+\end{figure}
+
+\paragraph{ML pipeline for fraud reports.} Figure \ref{fig:pipeline} shows how a user report is processed. The pipeline follows the design \textit{User Reports $\rightarrow$ Data Collection $\rightarrow$ Feature Extraction $\rightarrow$ ML Model $\rightarrow$ Fraud Risk Prediction $\rightarrow$ Admin Dashboard $\rightarrow$ Admin Investigation $\rightarrow$ Final Action}, and the admin's final action is fed back as a training label.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize, node distance=3.5mm,
+    stage/.style={draw, rounded corners=4pt, fill=blue!6, minimum width=3.6cm, minimum height=7mm, align=center},
+    model/.style={draw, rounded corners=4pt, fill=orange!12, minimum width=3.4cm, minimum height=9mm, align=center},
+    arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[stage] (r) {User reports\\(type, description, evidence)};
+\node[stage, below=of r] (c) {Data collection\\(reports, jobs, proposals,\\messages, wallet history)};
+\node[stage, below=of c] (fe) {Feature extraction\\(18 behavioural + text features)};
+\node[model, below left=6mm and -6mm of fe] (m1) {Report classification\\TF-IDF + Logistic Regression};
+\node[model, below=6mm of fe] (m2) {Suspicious activity\\Isolation Forest};
+\node[model, below right=6mm and -6mm of fe] (m3) {Fraud risk prediction\\XGBoost};
+\node[stage, below=16mm of m2, fill=teal!10] (risk) {Risk score 0--100 + level\\+ detected signals};
+\node[stage, below=of risk] (dash) {Admin dashboard\\(queue ranked by risk)};
+\node[stage, below=of dash] (inv) {Admin investigation};
+\node[stage, below=of inv, fill=red!8] (act) {Final action: dismiss / warn / suspend};
+\draw[arr] (r) -- (c); \draw[arr] (c) -- (fe);
+\draw[arr] (fe) -- (m1); \draw[arr] (fe) -- (m2); \draw[arr] (fe) -- (m3);
+\draw[arr] (m1) -- (risk); \draw[arr] (m2) -- (risk); \draw[arr] (m3) -- (risk);
+\draw[arr] (risk) -- (dash); \draw[arr] (dash) -- (inv); \draw[arr] (inv) -- (act);
+\draw[arr, dashed, red!60!black] (act.east) -- ++(3.3,0) |- node[pos=0.25, right, align=left]{verified label\\(retraining)} (m3.east);
+\end{tikzpicture}
+\caption{ML pipeline of the fraud reporting and admin review system.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Software Project Requirement}
+
+\paragraph{Functional requirements.} Table \ref{tab:fr} lists the main functional requirements.
+
+\begin{table}[htbp]
+\caption{Functional requirements}
+\label{tab:fr}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|c|}
+\hline
+\textbf{ID} & \textbf{Requirement} & \textbf{Actor} \\
+\hline
+FR1 & Register, verify email, sign in with JWT, reset password & All \\
+\hline
+FR2 & Post a project with title, category, budget range, deadline, skills and description & Buyer \\
+\hline
+FR3 & View posted projects together with the bids received on each & Buyer \\
+\hline
+FR4 & Browse jobs with ML match score, reasons and suggested searches & Freelancer \\
+\hline
+FR5 & See the current bids (amount, delivery, proposal) before submitting a bid; one bid per job & Freelancer \\
+\hline
+FR6 & View proposals ranked by predicted success, with a score breakdown; accept or reject & Buyer \\
+\hline
+FR7 & Transfer the bid amount between wallets on acceptance; deposit through SSLCommerz; request withdrawal & Buyer, Freelancer \\
+\hline
+FR8 & Rate a hired freelancer (1--5 stars) & Buyer \\
+\hline
+FR9 & Add a skill only after passing a ten-question MCQ test (pass mark 8/10, 5-minute retry wait) & Freelancer \\
+\hline
+FR10 & Create, edit and delete gigs; find freelancers and recommended talent for a job & Freelancer, Buyer \\
+\hline
+FR11 & Send and receive messages & Buyer, Freelancer \\
+\hline
+FR12 & Report another user with a type, description and evidence; follow the report status & Buyer, Freelancer \\
+\hline
+FR13 & Review accounts flagged by fraud detection and record fraud/legit verdicts & Admin \\
+\hline
+FR14 & Review the ML-ranked report queue; dismiss, warn or suspend; lift a suspension & Admin \\
+\hline
+FR15 & Manage users, projects and payout requests; view platform statistics & Admin \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+\paragraph{Non-functional requirements.}
+\begin{itemize}
+    \item \textbf{Security:} passwords hashed with bcrypt, JWT bearer tokens, role checks on every protected endpoint, suspended accounts blocked at sign-in and on every request, skill-test answers never sent to the browser.
+    \item \textbf{Performance:} models train in a few seconds and are cached; the 3D scene is lazy-loaded and pauses when off screen.
+    \item \textbf{Usability:} responsive layout for mobile and desktop, clear feedback dialogs, explanations next to every ML score.
+    \item \textbf{Explainability and human control:} every ML output shows its reasons, and all consequential actions remain manual.
+    \item \textbf{Maintainability:} layered backend (routers, services, repositories), typed frontend (TypeScript), a single colour theme file.
+\end{itemize}
+
+\paragraph{Hardware and software requirements.} Table \ref{tab:env-req} lists the minimum environment needed to run the system.
+
+\begin{table}[htbp]
+\caption{Hardware and software requirements}
+\label{tab:env-req}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{0.9\textwidth}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Item} & \textbf{Requirement} \\
+\hline
+Processor / memory & Dual-core CPU, 4 GB RAM (8 GB recommended for development) \\
+\hline
+Operating system & Windows 10/11, macOS or Linux \\
+\hline
+Runtime & Python 3.12+, Node.js 18+ \\
+\hline
+Database & PostgreSQL 15+ \\
+\hline
+Browser & Any modern browser with WebGL (Chrome, Edge, Firefox) \\
+\hline
+External services & SSLCommerz sandbox, optional Cloudinary and SMTP \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+\subsubsection{Data Collection and Preprocessing}
+CreativeHut does not depend on an external dataset. The models learn from three sources, summarised in Table \ref{tab:data}:
+\begin{itemize}
+    \item \textbf{Platform data.} Users, jobs, proposals, reviews, gigs, messages, wallet transactions and user reports, read from the database into an in-memory snapshot. Sensitive columns (password hashes and tokens) are never copied.
+    \item \textbf{Admin-verified labels.} Fraud/legit verdicts on accounts, accepted/rejected proposals, and the final action on each user report.
+    \item \textbf{Synthetic bootstrap data.} To solve the cold-start problem, each model starts from synthetic samples generated from realistic archetypes (for example, ``spam profile'', ``review farm'', ``mass-reported but innocent'', ``real fraud with only one report''). Admin-verified examples receive a much larger weight (20--25 times), so the models move towards real platform behaviour as labels accumulate.
+\end{itemize}
+Text is lower-cased and tokenised; skills are normalised with an alias table (for example ``reactjs'' and ``react.js'' become ``react''); a lexicon of local scam phrases (``advance payment'', ``registration fee'', ``send to my bkash'') and regular expressions for phone numbers, email addresses and messaging apps detect attempts to move a deal off the platform. Count features are log-transformed and numerical features are standardised before anomaly detection.
+
+\begin{table}[htbp]
+\caption{Training data used by each model}
+\label{tab:data}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.6cm}|}
+\hline
+\textbf{Model} & \textbf{Training data} & \textbf{Label} \\
+\hline
+Proposal ranking & 1,500 synthetic samples + every decided proposal (weight 4) & Accepted / not accepted \\
+\hline
+Account fraud detector & 600 legitimate + 260 scam synthetic accounts + admin verdicts (weight 25) & Fraud / legit \\
+\hline
+Report classifier & 480 synthetic complaint texts (English and Banglish) + admin-confirmed report types (weight 5) & Payment Scam, Fake Account, Fake Job, Harassment \\
+\hline
+Report risk model & 500 legitimate + 300 fraud synthetic rows + admin decisions (weight 20) & Confirmed (warn/suspend) / dismissed \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+\subsubsection{Feature Engineering}
+The report risk model uses the eighteen features in Table \ref{tab:features}. They cover the complaint itself, the reported user's history, and the credibility of the people who reported them. To avoid label leakage, training rows are built only from information that existed when each report was filed.
+
+\begin{table}[htbp]
+\caption{Features of the report risk model}
+\label{tab:features}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Feature} & \textbf{Meaning} \\
+\hline
+Total reports, different reporters & Number of complaints and distinct users who filed them \\
+\hline
+Reports in last 7 days, max in 24 h & Bursts of complaints \\
+\hline
+Previous confirmed / dismissed reports & Earlier complaints an admin confirmed or rejected \\
+\hline
+Previous violation & Earlier warning or suspension \\
+\hline
+Account age & Days since registration \\
+\hline
+Job posting / proposal frequency & Jobs and proposals per 30 days \\
+\hline
+Completed jobs, transactions & Job and payment history \\
+\hline
+Message spam score & Scam phrases, contact leaks and copy-paste messages (0--1) \\
+\hline
+Complaint similarity & Mean TF-IDF cosine similarity between complaints \\
+\hline
+Payment complaint share & Share of complaints classified as payment scams \\
+\hline
+Reporter credibility & Smoothed share of the reporters' earlier reports that were confirmed \\
+\hline
+Look-alike accounts & Accounts sharing the phone number or a near-identical email name \\
+\hline
+Profile fraud score & Output of the account-level fraud detector \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+\subsection{Analysis}
+
+\paragraph{Job and talent matching.} For a job $j$ and freelancer $f$ the matching score is a weighted sum of five normalised signals:
+\begin{equation}
+S(j,f) = 0.35\,S_{\text{skill}} + 0.25\,S_{\text{text}} + 0.15\,S_{\text{history}} + 0.10\,S_{\text{category}} + 0.15\,S_{\text{reputation}}
+\end{equation}
+$S_{\text{text}}$ is the cosine similarity between TF-IDF vectors of the job post and the freelancer profile (bio, tagline, skills, gigs and titles of won jobs) \cite{salton1988term}; $S_{\text{skill}}$ is a fuzzy overlap between required and listed skills; $S_{\text{history}}$ compares the job with jobs the freelancer was hired for; $S_{\text{category}}$ rewards experience in the same category; and $S_{\text{reputation}}$ combines a Bayesian-smoothed rating and hire rate. The same score ranks jobs for freelancers and freelancers for jobs.
+
+\paragraph{Proposal ranking.} A logistic regression model \cite{hosmer2013applied} estimates the probability that proposal $p$ is accepted:
+\begin{equation}
+P(\text{hired}\mid p) = \sigma\left(\beta_0 + \sum_{k=1}^{10} \beta_k x_k\right), \qquad \sigma(z)=\frac{1}{1+e^{-z}}
+\end{equation}
+The ten features $x_k$ are skill match, text relevance, past ratings, hire rate, experience, budget fit, delivery fit, cover letter quality, profile completeness and fraud risk. The probability is displayed as ``\% Match''; the contribution $\beta_k (x_k - \bar{x}_k)$ of each feature relative to an average proposal produces the score breakdown and the short highlights and concerns. Synthetic prior samples are weighted by $\max(0.2,\ 1 - n_{\text{real}}/250)$ so that real outcomes gradually dominate.
+
+\paragraph{Account fraud detection.} For every account nineteen behavioural features are extracted (for example proposals within 24 hours, cover-letter similarity, review velocity, contact leaks and scam phrases). The risk is a blend of three signals:
+\begin{equation}
+R_{\text{account}} = 0.60\,P_{\text{XGB}} + 0.25\,A_{\text{iForest}} + 0.15\,R_{\text{rules}}
+\end{equation}
+where $P_{\text{XGB}}$ is the XGBoost probability \cite{chen2016xgboost}, $A_{\text{iForest}} = \sigma(-12\,d)$ maps the Isolation Forest decision value $d$ (negative for anomalies) to $[0,1]$ \cite{liu2008isolation}, and $R_{\text{rules}}$ is the capped sum of the severities of transparent rules.
+
+\paragraph{Fraud report analysis.} Each report goes through three models:
+\begin{enumerate}
+    \item \textbf{Report classification (NLP).} Word $n$-grams (1--2) and character $n$-grams (3--5) are combined with TF-IDF weighting and classified by multinomial logistic regression into Payment Scam, Fake Account, Fake Job or Harassment. Character $n$-grams make the model robust to the spelling variation of Banglish. Predictions below 40\% confidence are shown as ``Other''. The same model gives a live suggestion while the user types the report.
+    \item \textbf{Suspicious activity detection.} An Isolation Forest is trained on a population of normal activity and scores each reported account on report bursts, job posting and proposal rates, messaging rate, reports filed and their dismissal rate, look-alike accounts and account age.
+    \item \textbf{Fraud risk prediction.} XGBoost predicts whether the reported user is really fraudulent from the eighteen features of Table \ref{tab:features}. The label is the admin's verified outcome, never the number of complaints.
+\end{enumerate}
+The final report risk combines the three outputs with explainable rules:
+\begin{equation}
+R_{\text{report}} = 0.55\,P_{\text{XGB}} + 0.20\,A_{\text{iForest}} + 0.25\,R_{\text{rules}}
+\end{equation}
+Scores of 65 or more are \textit{high} (suggested action: suspend after review), 35--64 \textit{medium} (warn) and below 35 \textit{low} (dismiss). Unlike typical rule systems, CreativeHut also has rules that lower the risk: an established account with completed jobs, reporters whose earlier reports were rejected, and near-identical complaints from low-credibility reporters (``possible coordinated reporting'', inspired by research on fake reviewer groups \cite{mukherjee2012spotting}).
+
+\paragraph{Skill verification.} When a freelancer starts a test, the server shuffles ten questions and their options and sends them without answers. On submission the server grades the answers; with at least eight correct answers the skill is added to the profile with a ``Test passed'' badge, otherwise the freelancer must wait five minutes before retrying.
+
+\subsection{Explanation of Different Modules}
+\begin{itemize}
+    \item \textbf{Authentication:} registration with email verification, JWT sign-in, password reset, role-based routing to the buyer, freelancer or admin dashboard.
+    \item \textbf{Jobs and bidding:} buyers post projects and see the bids under each project; freelancers browse jobs, see competing bids with the lowest and average amount, and submit one bid per job.
+    \item \textbf{Proposal ranking:} buyers see proposals ordered by ``\% Match'', with a ``Top pick'' badge and an expandable breakdown of ten factors.
+    \item \textbf{Recommendations:} ``Recommended for you'' jobs for freelancers with reasons and skills to learn, and ``Find talent'' for each job.
+    \item \textbf{Gigs and freelancer search:} freelancers publish fixed-price services; buyers search them.
+    \item \textbf{Skills:} MCQ-based skill tests for fourteen skills; profile edits cannot add unverified skills.
+    \item \textbf{Messaging:} one-to-one conversations with unread counts.
+    \item \textbf{Wallet and payments:} BDT wallet, SSLCommerz deposits, automatic transfer when a bid is accepted, and withdrawal requests (bKash, Nagad or bank) that are deducted immediately and listed for the admin under Payout Requests.
+    \item \textbf{Reviews:} buyers rate hired freelancers; ratings feed the matching, ranking and fraud models.
+    \item \textbf{Fraud detection:} admin view of every account's risk score with three model scores and reasons; admin verdicts retrain the model.
+    \item \textbf{User reports:} report buttons in chats, proposals, gigs and jobs; ``My Reports'' status tracker; admin queue ranked by ML risk with the decision panel.
+    \item \textbf{Courses:} a catalogue of courses that users can enrol in.
+\end{itemize}
+
+\subsection*{Summary}
+This chapter presented the three-tier architecture of CreativeHut, its ER, use case and activity diagrams, and the ML pipeline for fraud reports. It listed the functional and non-functional requirements, described how data is collected, preprocessed and turned into features, and explained the algorithms behind matching, proposal ranking, account fraud detection, report analysis and skill verification, followed by the purpose of each module.
+
+\clearpage

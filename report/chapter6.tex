@@ -1,0 +1,30 @@
+\begin{center}
+    \section*{\fontsize{20}{20}\selectfont Chapter 6}
+\end{center}
+\vspace{10mm}
+
+\section{Conclusion}
+This project developed CreativeHut, a complete freelancing marketplace for Bangladesh that uses machine learning to support the decisions users and administrators find hardest. Buyers post projects and receive bids; freelancers see the competing bids before bidding, receive job recommendations and verify their skills through tests; payments move through a BDT wallet connected to SSLCommerz. A hybrid recommender matches jobs and freelancers, and a logistic-regression model ranks proposals with clear explanations. For trust and safety, an account-level detector and a new user-report system combine NLP classification, anomaly detection and gradient-boosted trees into an explained risk score that orders the administrator's review queue, while the final action stays with the administrator and becomes a training label. The evaluation showed that the report classifier generalises to unseen complaint structures, that the full risk model is far better than counting complaints, and that the system can recognise coordinated false reports. Together with a modern, animated interface, CreativeHut demonstrates that ML can make an online marketplace fairer and safer when it is used to inform people rather than to replace them.
+
+\subsection{Limitations}
+\begin{itemize}
+    \item The models are trained and evaluated mostly on synthetic bootstrap data. Their real-world accuracy can only be measured after enough admin-verified decisions have been collected.
+    \item The report classifier knows four report types and was trained on a few hundred template-based sentences; complaints written fully in Bangla script are not yet supported.
+    \item The Isolation Forest gives fairly high anomaly scores to any account that has recently been reported, so on its own it does not separate guilty from innocent users; it is useful only together with the other signals.
+    \item Skill tests use a fixed bank of ten questions per skill, which a determined user could memorise over several attempts.
+    \item Withdrawals are recorded in the wallet but are not paid out automatically through a payment gateway, and there is no escrow, milestone payment or dispute resolution process.
+    \item The system has not yet been tested with real users at scale, and there are no native mobile apps.
+\end{itemize}
+
+\subsection{Future Works and Direction}
+\begin{itemize}
+    \item Collect verified decisions from real use and periodically re-evaluate and recalibrate the models on real data.
+    \item Replace or complement the report classifier with a multilingual transformer model (for example a BERT model that supports Bangla) and add Bangla-script support throughout the platform.
+    \item Larger, randomly sampled question banks with difficulty levels, and practical skill assessments for design and writing.
+    \item Escrow and milestone payments, automatic payouts to bKash and Nagad, and a dispute resolution workflow linked to user reports.
+    \item Graph-based detection of fraud rings across accounts, messages and payments.
+    \item Real-time notifications and chat with WebSockets, and native Android and iOS apps.
+\end{itemize}
+
+\subsection*{Summary}
+This chapter concluded the report by summarising what CreativeHut achieves, acknowledging its limitations (mainly the reliance on synthetic data for evaluation) and outlining future work towards real-data evaluation, multilingual models, safer payments and mobile apps.

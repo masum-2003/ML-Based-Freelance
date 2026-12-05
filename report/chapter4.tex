@@ -1,0 +1,461 @@
+\begin{center}
+    \section*{\fontsize{20}{20}\selectfont Chapter 4}
+\end{center}
+\vspace{10mm}
+
+\section{Implementation and Result Analysis}
+This chapter describes how CreativeHut was implemented: the development environment, the main screens of the application, the database, and the evaluation of the machine learning models. It ends with a comparison with existing freelancing platforms.
+
+\subsection{Environment Setup}
+Table \ref{tab:stack} lists the technologies used. The backend is a FastAPI \cite{fastapi} application served by Uvicorn, with SQLAlchemy 2 as the ORM and PostgreSQL as the database. The ML models are built with scikit-learn \cite{pedregosa2011scikit}, NumPy and XGBoost \cite{chen2016xgboost}. The frontend is a React \cite{react} single-page application written in TypeScript and built with Vite. Tailwind CSS provides the styling, Framer Motion the animations, and three.js \cite{threejs} the 3D globe on the home page. Payments use the SSLCommerz sandbox \cite{sslcommerz}.
+
+\begin{table}[htbp]
+\caption{Technology stack}
+\label{tab:stack}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Layer} & \textbf{Technologies} \\
+\hline
+Frontend & React 19, TypeScript, Vite 6, Tailwind CSS 4, React Router 7, TanStack Query, Axios, Framer Motion, three.js, Swiper, SweetAlert2 \\
+\hline
+Backend & Python 3.12+, FastAPI, Uvicorn, Pydantic 2, SQLAlchemy 2, python-jose (JWT), bcrypt \\
+\hline
+Machine learning & scikit-learn (TF-IDF, Logistic Regression, Isolation Forest), XGBoost, NumPy \\
+\hline
+Database & PostgreSQL 15+ (SQLite used for automated tests) \\
+\hline
+External services & SSLCommerz payment gateway, Cloudinary image hosting, SMTP email \\
+\hline
+Tools & Visual Studio Code, Git and GitHub, pgAdmin 4, Playwright (UI testing) \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+\noindent The system is set up in four steps:
+\begin{enumerate}
+    \item Create a PostgreSQL database named \texttt{creative\_hut}.
+    \item In \texttt{backend/}: create a Python virtual environment, run \texttt{pip install -r requirements.txt}, copy \texttt{.env.example} to \texttt{.env} and set \texttt{DATABASE\_URL}.
+    \item Run \texttt{python setup\_db.py} and \texttt{python seed.py} to create the tables and load the demonstration data (users, jobs, bids, reviews, suspicious accounts and user reports), then start the API with \texttt{uvicorn app.main:app --reload}.
+    \item In \texttt{frontend/}: run \texttt{npm install}, set \texttt{VITE\_API\_URL} in \texttt{.env}, and start the development server with \texttt{npm run dev}.
+\end{enumerate}
+On start-up the backend creates missing tables and adds missing columns automatically, so an existing database can be upgraded without data loss.
+
+\subsection{App Implementation}
+The application has a public website and three role-based dashboards. Every dashboard page shares a sidebar, an animated page header with breadcrumbs, and a subtle animated background.
+
+\paragraph{Public website.} The home page (Figure \ref{fig:home}) introduces the platform with an interactive 3D ``talent globe'' rendered with WebGL: arcs of light travel between hubs to represent bids and payments, and the preview cards tilt in 3D with the mouse. A rotating 3D carousel presents the service categories (Figure \ref{fig:carousel}). Users sign in or register as a buyer or freelancer (Figure \ref{fig:login}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/01_home_hero.jpg}
+\caption{Home page with the 3D talent globe and animated preview cards.}
+\label{fig:home}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/02_home_carousel.jpg}
+\caption{3D carousel of service categories on the home page.}
+\label{fig:carousel}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/03_login.jpg}
+\caption{Sign-in page.}
+\label{fig:login}
+\end{figure}
+
+\paragraph{Buyer dashboard and bidding.} The buyer dashboard (Figure \ref{fig:buyerdash}) summarises the wallet balance, projects, bids received and top freelancers, lists projects with their bid counts, and shows projects by category. A buyer posts a project with a budget range, deadline and required skills (Figure \ref{fig:postjob}); the bids received on each project appear below the form (Figure \ref{fig:bids}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/05_buyer_dashboard.jpg}
+\caption{Buyer dashboard.}
+\label{fig:buyerdash}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/06_post_job.jpg}
+\caption{Posting a project with budget, deadline and skills.}
+\label{fig:postjob}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/07_post_job_bids.jpg}
+\caption{Projects and the bids received on each (bid amount, delivery time and proposal).}
+\label{fig:bids}
+\end{figure}
+
+\paragraph{Proposal ranking.} In \textit{My Projects} the buyer opens the proposals of a project. They are ordered by the predicted probability of a successful hire and shown as ``\% Match''. The best proposal is marked as ``Top pick'', and each card lists its strengths and concerns, for example ``Covers 4/4 required skills'' or ``Bid is far below your budget'' (Figure \ref{fig:ranked}). The buyer can accept or reject a proposal; on acceptance the bid amount is transferred from the buyer's wallet to the freelancer's wallet.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/10_ranked_proposals.jpg}
+\caption{Proposals ranked by predicted success, with highlights and concerns.}
+\label{fig:ranked}
+\end{figure}
+
+\paragraph{Freelancer dashboard, recommendations and bidding.} Freelancers see recommended jobs with a match score (Figure \ref{fig:freedash}) and can browse all jobs sorted by best match with suggested searches (Figure \ref{fig:browse}). Opening a job explains why it matches and which skills are missing (Figure \ref{fig:jobmodal}). Before bidding, the freelancer sees the project details and every current bid, with the lowest and average bid amounts (Figure \ref{fig:submit}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/11_freelancer_dashboard.jpg}
+\caption{Freelancer dashboard with recommended jobs.}
+\label{fig:freedash}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/12_browse_jobs.jpg}
+\caption{Browse Jobs with match scores and suggested searches.}
+\label{fig:browse}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/13_job_modal.jpg}
+\caption{Job details explaining the match and the skills to highlight or learn.}
+\label{fig:jobmodal}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/14_submit_proposal.jpg}
+\caption{Submitting a bid after seeing the current bids.}
+\label{fig:submit}
+\end{figure}
+
+\paragraph{Skill verification.} In \textit{My Skills} a freelancer chooses a skill and a level and takes a ten-question test (Figure \ref{fig:skilltest}). The progress bar fills as questions are answered. The skill is added with a ``Test passed'' badge only if the server confirms at least eight correct answers.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/16_skill_test.jpg}
+\caption{A skill test (answers are graded on the server).}
+\label{fig:skilltest}
+\end{figure}
+
+\paragraph{Wallet and messaging.} The wallet (Figure \ref{fig:wallet}) shows the balance as an animated card, supports SSLCommerz deposits and withdrawals, and lists every transaction. Users chat in \textit{Messages}, where a \textit{Report} button is available in each conversation (Figure \ref{fig:messages}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/09_buyer_wallet.jpg}
+\caption{Wallet with balance, deposit and transaction history.}
+\label{fig:wallet}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/17_messages_report.jpg}
+\caption{Messages, with the Report button in the conversation header.}
+\label{fig:messages}
+\end{figure}
+
+\paragraph{Reporting a user.} The report form (Figure \ref{fig:reportform}) asks for the type of problem, a description of at least twenty characters and optional evidence. While the user types, the report classifier suggests a type, for example ``Sounds like Fake Job''. Users follow their reports in \textit{My Reports}, which shows the status (Submitted, Under review, Resolved) and the outcome (Figure \ref{fig:myreports}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{image/screens/18_report_form.jpg}
+\caption{Report form with a live ML suggestion of the report type.}
+\label{fig:reportform}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/19_my_reports.jpg}
+\caption{My Reports: status tracker of the reports a user has filed.}
+\label{fig:myreports}
+\end{figure}
+
+\paragraph{Admin panel.} The admin dashboard (Figure \ref{fig:admindash}) shows the user mix and projects by category, with shortcuts to every admin tool. \textit{Fraud Detection} (Figure \ref{fig:fraud}) lists every account with its risk score, the scores of the three models and the reasons; the admin can record a fraud or legit verdict. \textit{User Reports} (Figure \ref{fig:queue}) shows the report queue ranked by ML risk, with the pipeline and the models in use. Opening a report shows the ML analysis: the Fraud Risk Score, the three model scores and the predicted report type (Figure \ref{fig:analysis}); the detected signals and the features used by the model (Figure \ref{fig:signals}); and the decision panel, where the ML suggestion is marked as ``ML pick'' but the admin chooses to dismiss, warn or suspend (Figure \ref{fig:decision}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/20_admin_dashboard.jpg}
+\caption{Admin dashboard.}
+\label{fig:admindash}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/21_fraud_detection.jpg}
+\caption{Account-level fraud detection.}
+\label{fig:fraud}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{image/screens/22_admin_reports.jpg}
+\caption{User report queue ranked by ML risk.}
+\label{fig:queue}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{image/screens/23_report_analysis.jpg}
+\caption{ML analysis of a report.}
+\label{fig:analysis}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{image/screens/24_report_signals.jpg}
+\caption{Detected signals and model features.}
+\label{fig:signals}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{image/screens/25_report_decision.jpg}
+\caption{Admin decision panel: the ML suggestion is marked, the admin decides.}
+\label{fig:decision}
+\end{figure}
+
+\subsection{Database Details}
+The database contains twelve tables (Table \ref{tab:tables}); their relationships are shown in Figure \ref{fig:er}. The API exposes more than sixty REST endpoints, grouped by router in Table \ref{tab:api}. Interactive documentation is generated automatically at \texttt{/docs}.
+
+\begin{table}[htbp]
+\caption{Database tables}
+\label{tab:tables}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Table} & \textbf{Purpose} \\
+\hline
+users & Accounts of all roles, profile, verification, fraud label, warnings and suspension \\
+\hline
+jobs & Projects posted by buyers with budget range, deadline and skills \\
+\hline
+proposals & Bids: amount, delivery days, cover letter and status (pending, accepted, rejected) \\
+\hline
+reviews & One rating per accepted proposal \\
+\hline
+gigs & Fixed-price services published by freelancers \\
+\hline
+messages & One-to-one messages with read status \\
+\hline
+wallets, wallet\_transactions & Balance per user and every deposit, payment, earning and withdrawal \\
+\hline
+courses, enrollments & Course catalogue and enrolments \\
+\hline
+skill\_attempts & Every skill test attempt with score and result \\
+\hline
+user\_reports & Fraud reports, their status, the admin's action and the verified outcome \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Main API endpoint groups}
+\label{tab:api}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Endpoint group} & \textbf{Examples} \\
+\hline
+\texttt{/auth} & register, login, me, verify-email, forgot/reset password \\
+\hline
+\texttt{/jobs}, \texttt{/proposals} & post and list jobs; create bid; list bids of a job; ranked bids; accept/reject \\
+\hline
+\texttt{/recommendations} & recommended jobs for a freelancer; recommended freelancers for a job \\
+\hline
+\texttt{/skills} & list tests, start a test, submit answers, verified skills \\
+\hline
+\texttt{/wallet} & balance, transactions, SSLCommerz deposit and callbacks, withdraw \\
+\hline
+\texttt{/messages}, \texttt{/reviews}, \texttt{/gigs} & conversations, ratings, gig CRUD \\
+\hline
+\texttt{/reports}, \texttt{/admin/reports} & file a report, live type suggestion, my reports; ranked queue, report analysis, investigate, decision, lift suspension \\
+\hline
+\texttt{/admin/fraud} & account risk overview, single report, fraud/legit verdict \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+\subsection{Model Evaluation and Result Analysis}
+
+\paragraph{Evaluation metrics.} Classification models are evaluated with accuracy, precision, recall and F1-score; for the report classifier these are macro-averaged over the four classes. Risk models are also evaluated with the area under the ROC curve (ROC-AUC), which measures how well the model ranks risky cases above safe ones, the property that matters most for a review queue. All results use 5-fold cross-validation.
+
+Because the platform is new, there are not yet enough admin-verified labels for a reliable evaluation on real data. The models are therefore evaluated on the synthetic bootstrap data described in Chapter 3, and on the hand-written demonstration data. Synthetic data is cleaner than real data, so these numbers should be read as an upper bound; the grouped hold-out and the baseline comparison are the most informative results.
+
+\paragraph{Report classification.} With ordinary stratified cross-validation the classifier is perfect (Table \ref{tab:clf}). This is misleading, because variants of the same sentence template appear in both the training and the test folds. A stricter test holds out whole templates (grouped cross-validation), so that every test sentence has a structure the model has never seen. In this setting the word and character TF-IDF model reaches 82.1\% accuracy and a macro-F1 of 0.82, 4.8 points better than word features alone, which shows the value of character $n$-grams for informal and Banglish text. The model also classified all sixteen hand-written demonstration reports correctly. The confusion matrix (Figure \ref{fig:cm}) shows that most errors are between Fake Account and Fake Job, and between Fake Job and Payment Scam, which share words such as ``fee'', ``pay'' and ``fake''.
+
+\begin{table}[htbp]
+\caption{Report classifier results}
+\label{tab:clf}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|c|}
+\hline
+\textbf{Setting} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\hline
+Stratified 5-fold CV (480 texts) & 1.000 & 1.000 & 1.000 & 1.000 \\
+\hline
+Grouped hold-out, word + character TF-IDF & 0.821 & 0.822 & 0.821 & 0.820 \\
+\hline
+Grouped hold-out, word TF-IDF only & 0.773 & 0.777 & 0.773 & 0.774 \\
+\hline
+Hand-written demo reports (16) & 1.000 & -- & -- & -- \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{image/results/confusion_matrix.png}
+\caption{Confusion matrix of the report classifier on unseen sentence templates.}
+\label{fig:cm}
+\end{figure}
+
+\paragraph{Fraud risk prediction.} Table \ref{tab:risk} compares XGBoost with Random Forest, logistic regression and a baseline that only uses the number of complaints. On the bootstrap data the three models that use all eighteen features perform almost perfectly, because the synthetic archetypes are well separated. The important result is the baseline: counting complaints alone reaches a ROC-AUC of only 0.768 and an F1 of 0.658. It cannot recognise innocent users who were mass-reported, or real frauds with a single report. Figures \ref{fig:roc} and \ref{fig:cmp} visualise this gap. XGBoost was kept as the production model because gradient-boosted trees capture interactions between features (for example, many reports \textit{and} low reporter credibility) and handle features on different scales, which is expected to matter once real labels replace the synthetic ones. Figure \ref{fig:importance} shows that the model relies on several kinds of evidence instead of a single feature.
+
+\begin{table}[htbp]
+\caption{Report risk model: 5-fold cross-validation on 800 bootstrap rows (300 fraud)}
+\label{tab:risk}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|c|c|}
+\hline
+\textbf{Model} & \textbf{ROC-AUC} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\hline
+XGBoost, all 18 features (used) & 0.999 & 0.993 & 0.997 & 0.983 & 0.990 \\
+\hline
+Random Forest, all features & 1.000 & 0.998 & 1.000 & 0.993 & 0.997 \\
+\hline
+Logistic Regression, all features & 1.000 & 0.998 & 0.997 & 0.997 & 0.997 \\
+\hline
+Report count only (baseline) & 0.768 & 0.762 & 0.715 & 0.610 & 0.658 \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{image/results/roc_risk.png}
+\caption{ROC curves of the report risk models.}
+\label{fig:roc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{image/results/model_comparison.png}
+\caption{Metric comparison of the risk models and the complaint-count baseline.}
+\label{fig:cmp}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{image/results/feature_importance.png}
+\caption{Feature importance of the XGBoost report risk model.}
+\label{fig:importance}
+\end{figure}
+
+\paragraph{Results on the demonstration data.} Table \ref{tab:demo} and Figure \ref{fig:demorisk} show the review queue produced from the demonstration data. Quick Earn BD (six payment-scam complaints, scam language and a one-day-old account) and Karim Traders (fake-job complaints, one already confirmed) receive the highest risk. Rafi Star has only one complaint but is still ranked high because the account-level detector found a review farm. Nusrat Jahan received three complaints, but they are near-identical, come from reporters whose earlier reports were dismissed, and target an established account with completed jobs. The model rates her as low risk (29) and explains this as ``possible coordinated reporting'' (Figure \ref{fig:brigade}). A system that simply counted complaints would have ranked her above Rafi Star.
+
+\begin{table}[htbp]
+\caption{Review queue on the demonstration data}
+\label{tab:demo}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|c|c|c|c|c|c|}
+\hline
+\textbf{Reported user} & \textbf{Reports} & \textbf{XGBoost} & \textbf{iForest} & \textbf{Rules} & \textbf{Risk} & \textbf{Suggested} \\
+\hline
+Quick Earn BD & 6 & 99 & 96 & 100 & 99 (high) & Suspend \\
+\hline
+Karim Traders & 3 & 97 & 96 & 100 & 98 (high) & Suspend \\
+\hline
+Rafi Star & 1 & 90 & 86 & 30 & 74 (high) & Suspend \\
+\hline
+Nusrat Jahan & 3 & 2 & 92 & 40 & 29 (low) & Dismiss \\
+\hline
+Sumaiya Akter & 1 & 0 & 88 & 0 & 18 (low) & Dismiss \\
+\hline
+Tanvir Hasan & 1 & 1 & 81 & 0 & 17 (low) & Dismiss \\
+\hline
+Farhan Rahman & 1 & 0 & 82 & 0 & 17 (low) & Dismiss \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{image/results/demo_risk.png}
+\caption{Number of reports versus ML risk score for each reported user.}
+\label{fig:demorisk}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{image/screens/26_brigade_case.jpg}
+\caption{A coordinated group of false reports recognised as low risk, with the signals that lower the risk.}
+\label{fig:brigade}
+\end{figure}
+
+\paragraph{Other models.} The account-level fraud detector reached a ROC-AUC of 1.000 and an F1 of 0.984 in 5-fold cross-validation on its 860 bootstrap accounts, and it ranks the three seeded suspicious accounts at 93--98 while all normal users score 9--16. The proposal-ranking model reached a ROC-AUC of 0.731 on its 1,500 prior samples. This lower value is expected, because those samples are drawn with random outcomes from an expert prior, just as real hiring decisions are uncertain; the model's purpose is to order proposals sensibly, and it starts learning from real accept/reject decisions as soon as they exist.
+
+\paragraph{Functional testing.} The main workflows were tested end to end through the API and in the browser with Playwright. Table \ref{tab:tests} lists representative test cases; all of them passed.
+
+\begin{table}[htbp]
+\caption{Representative functional test cases}
+\label{tab:tests}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|c|}
+\hline
+\textbf{\#} & \textbf{Test} & \textbf{Expected result} & \textbf{Result} \\
+\hline
+1 & Freelancer bids twice on the same job & Second bid rejected (HTTP 409) & Pass \\
+\hline
+2 & Freelancer opens a job to bid & Project details and all current bids with lowest/average shown & Pass \\
+\hline
+3 & Skill test with all answers correct & Skill added with ``Test passed'' badge & Pass \\
+\hline
+4 & Skill test failed, then retried at once & Retry blocked for 5 minutes (HTTP 429) & Pass \\
+\hline
+5 & Adding a skill through the profile API without a test & Request refused (HTTP 403) & Pass \\
+\hline
+6 & Test questions requested by the browser & No correct answers in the response & Pass \\
+\hline
+7 & Report with description under 20 characters, or against oneself & Rejected (HTTP 422 / 400) & Pass \\
+\hline
+8 & Second open report against the same user & Rejected (HTTP 409) & Pass \\
+\hline
+9 & Non-admin opens the report queue & Access denied (HTTP 403) & Pass \\
+\hline
+10 & Admin suspends a reported user & User cannot sign in; verified label count increases by one & Pass \\
+\hline
+11 & Admin lifts the suspension & User can sign in again & Pass \\
+\hline
+12 & Opening dialogs after the 3D page transition & Dialogs positioned correctly & Pass \\
+\hline
+\end{tabularx}
+\end{center}
+\end{table}
+
+\subsection{Comparison with Other Existing Applications}
+Compared with the platforms studied in Chapter 2 (Table \ref{tab:existing}), CreativeHut offers several features that are either missing or hidden elsewhere. Buyers see an explained ``\% Match'' instead of an unexplained ordering. Freelancers can see competing bids, as on Freelancer.com, and also receive job recommendations with the skills they should highlight or learn. Skills must be verified by a test before they are listed. Most importantly, user reports are analysed by three ML models whose output is fully visible to the administrator: the risk score, the model scores, the predicted report type and the signals that raise or lower the risk. The administrator's decision is used as the training label, never the number of complaints. On the other hand, the large platforms offer features that CreativeHut does not yet have, such as hourly contracts with time tracking, escrow milestones, dispute mediation and mobile apps, and they operate at a scale where real labelled data is plentiful.
+
+\subsection*{Summary}
+This chapter described the environment and the implementation of CreativeHut, its main screens and its database. The evaluation showed that the report classifier generalises to unseen sentence structures with 82.1\% accuracy, that the full risk model clearly outperforms a complaint-count baseline (ROC-AUC 0.999 versus 0.768 on bootstrap data), and that on the demonstration data the system ranks genuine scams first while recognising coordinated false reports. All representative functional tests passed. The chapter ended with a comparison with existing applications.

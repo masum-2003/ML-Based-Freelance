@@ -1,0 +1,59 @@
+\begin{center}
+    \section*{\fontsize{20}{20}\selectfont Chapter 5}
+\end{center}
+\vspace{10mm}
+
+\section{Standards, Constraints, and  Milestones}
+
+A software product is shaped not only by its features but also by the standards it follows, its effect on society, ethical responsibilities and practical limits of time and resources. This chapter discusses these aspects for CreativeHut and presents the project timeline.
+
+\subsection{Sustainability Standards}
+\begin{itemize}
+    \item \textbf{Software engineering standards.} The backend follows a layered architecture (routers, services, repositories) and the REST conventions of HTTP; the API is described automatically with the OpenAPI specification. Code is version-controlled with Git, and the frontend uses TypeScript and a linter to keep the code consistent.
+    \item \textbf{Security practices.} Passwords are hashed with bcrypt, sessions use signed JSON Web Tokens, every protected endpoint checks the user's role, cross-origin requests are restricted with CORS, and sensitive columns are never loaded into the ML snapshot. Payments are handled by the SSLCommerz gateway, so card details never reach our server.
+    \item \textbf{Accessibility and usability.} The interface uses readable contrast, visible keyboard focus and a responsive layout, and it honours the operating system's ``reduce motion'' setting by disabling animations.
+    \item \textbf{Energy and resource efficiency.} The models are small, train in seconds on a normal CPU and are cached; the 3D scene is loaded only on the home page and pauses when it is not visible. No GPU or paid cloud service is needed.
+\end{itemize}
+
+\subsection{Impacts on Society }
+CreativeHut can help freelancers in Bangladesh, especially students and newcomers, to find suitable work and to prove their skills through verified tests rather than unverifiable claims. Visible competing bids make pricing more transparent. Buyers, including small local businesses, can hire with more confidence because proposals are ranked and explained. By surfacing payment scams, fake job offers and fake accounts early, the platform protects users who might otherwise lose money, and a BDT wallet connected to a local gateway lowers the barrier for people who do not use international payment services.
+
+\subsection{Ethics}
+\begin{itemize}
+    \item \textbf{Human decision-making.} ML never punishes a user on its own. It ranks and explains; dismissing, warning or suspending a user is always an admin's decision, and suspensions can be lifted.
+    \item \textbf{Fairness to reported users.} The risk model is trained on verified outcomes, not on complaint counts, and it shows signals that lower the risk (clean history, low reporter credibility, coordinated reporting), so that honest users targeted by false reports are not treated as guilty.
+    \item \textbf{Transparency.} Every ML score in the system is accompanied by its reasons, so users and admins can question it.
+    \item \textbf{Privacy.} Reports are confidential, reporters only see the outcome of their own reports, and passwords and tokens are excluded from all model training.
+    \item \textbf{Honest evaluation.} We report that our models are evaluated mostly on synthetic data and that real-world performance must be confirmed as verified labels accumulate.
+\end{itemize}
+
+\subsection{Challenges}
+\begin{itemize}
+    \item \textbf{Cold start.} A new platform has no labelled fraud cases or hiring history. We addressed this with carefully designed synthetic archetypes whose influence fades as real labels are added.
+    \item \textbf{Avoiding misleading labels.} The obvious label for fraud, ``many complaints'', is biased. Designing features and synthetic data that include mass-reported innocent users and single-report frauds required careful thought.
+    \item \textbf{Informal language.} Complaints and scam messages mix English and Banglish with inconsistent spelling; character $n$-grams and a local scam-phrase lexicon were needed.
+    \item \textbf{Explainability.} Turning model outputs into short, correct explanations (for example ``Covers 4/4 required skills'') took more effort than training the models.
+    \item \textbf{Performance of rich UI.} The 3D and motion design had to remain smooth on ordinary laptops, which required lazy loading, pausing off-screen animation and avoiding layout problems with fixed-position dialogs.
+\end{itemize}
+
+\subsection{Constraints}
+\begin{itemize}
+    \item \textbf{Design constraints.} The ML models must run inside the web server without a GPU or separate ML service; every consequential decision must stay with a human; the interface must work on mobile and desktop browsers.
+    \item \textbf{Component constraints.} Online deposits depend on the SSLCommerz sandbox; image hosting and email rely on third-party services (Cloudinary and SMTP) and fall back to local storage or manual verification when they are not configured; the 3D globe requires WebGL and is simply hidden when it is unavailable.
+    \item \textbf{Data constraints.} No public dataset of freelancing fraud reports in the Bangladeshi context was available, so the models are bootstrapped with synthetic data.
+    \item \textbf{Budget constraints.} The project uses only free and open-source software and free sandbox accounts; it can be hosted on a low-cost server.
+    \item \textbf{Time constraints.} The project had to be completed within one academic term, which limited features such as mobile apps and hourly contracts.
+\end{itemize}
+
+\subsection{Timeline and Gantt Chart}
+The project was planned over 24 weeks, as shown in Figure \ref{fig:gantt}. Requirement analysis and design were followed by the core marketplace, the bidding workflow and payments; the ML features were developed next, followed by skill verification, the fraud reporting system and the UI design, with testing, evaluation and the report at the end.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{image/results/gantt.png}
+\caption{Project timeline (Gantt chart).}
+\label{fig:gantt}
+\end{figure}
+
+\subsection*{Summary}
+This chapter discussed the standards CreativeHut follows, its positive impact on freelancers and clients in Bangladesh, the ethical principles behind its ML features (human control, fairness, transparency and privacy), the challenges and constraints of the project, and its timeline.
