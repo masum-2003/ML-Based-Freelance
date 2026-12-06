@@ -28,7 +28,11 @@
 \addbibresource{ref.bib} %Import the bibliography file
 %%%%%%%%%%%%%%%%
 
-% Heading sizes: standard article sizes (section \Large, subsection \large)
+\sectionfont{\fontsize{16}{16}\selectfont}
+\subsectionfont{\fontsize{14}{14}\selectfont}
+\subsubsectionfont{\fontsize{14}{14}\selectfont}
+\paragraphfont{\fontsize{12}{12}\selectfont}
+\subparagraphfont{\fontsize{12}{12}\selectfont}
 
 
 \usepackage{hyperref}
@@ -40,10 +44,10 @@
     urlcolor=black
 }
 
-\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage[a4paper,left=3cm,right=3cm,top=3cm,bottom=2.5cm]{geometry}
 \setlength{\emergencystretch}{3em} % avoid lines running into the margin
 \begin{document}
-\singlespacing
+\doublespacing
 \input{cover_page}
 
 % \tableofcontents
