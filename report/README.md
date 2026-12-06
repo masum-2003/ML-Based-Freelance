@@ -31,6 +31,5 @@ pdflatex main.tex
 
 - `\usepackage{apacite}` is removed: it cannot be loaded together with `biblatex` (the template itself fails with "Incompatible package 'apacite'").
 - `tikz`, `float` and `caption` are added for the diagrams.
-- Body text is 11pt (`\documentclass[11pt]{article}`); headings keep the template sizes.
 - `chapter5.tex` was in the template but not included in `main.tex`; it is included now.
 - Following the instructions in `main.tex`: internal and external members are added to the Approval page, the approval is written in the third person, and every chapter ends with a Summary.

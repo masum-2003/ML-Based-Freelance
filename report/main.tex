@@ -1,4 +1,4 @@
-\documentclass[11pt]{article}
+\documentclass{article}
 \usepackage[utf8]{inputenc}
 \usepackage{setspace}
 \usepackage[export]{adjustbox}
@@ -46,6 +46,8 @@
 
 \usepackage[a4paper,left=3cm,right=3cm,top=3cm,bottom=2.5cm]{geometry}
 \setlength{\emergencystretch}{3em} % avoid lines running into the margin
+% Body text size (11pt). Declared once in the front matter and kept for the chapters.
+\newcommand{\bodysize}{\fontsize{10.95}{13.6}\selectfont}
 \begin{document}
 \doublespacing
 \input{cover_page}
@@ -76,18 +78,18 @@
 \addcontentsline{toc}{section}{Abstract}
 \cleardoublepage
 
-\listoffigures
+{\large\listoffigures}
 \cleardoublepage 
 
-\listoftables
+{\large\listoftables}
 \cleardoublepage
 
 
-\input{Acronyms}
+{\large\input{Acronyms}}
 \addcontentsline{toc}{section}{List of Abbreviations and Acronyms}
 \cleardoublepage
 
-\tableofcontents
+{\large\tableofcontents}
 \thispagestyle{empty}
 \cleardoublepage 
 \pagenumbering{roman}
@@ -109,7 +111,7 @@
 \input{chapter6}
 \cleardoublepage
 
-\printbibliography[heading=bibintoc,title={References}] %Prints bibliography
+{\large\printbibliography[heading=bibintoc,title={References}]} %Prints bibliography
 
 
 
