@@ -31,5 +31,6 @@ pdflatex main.tex
 
 - `\usepackage{apacite}` is removed: it cannot be loaded together with `biblatex` (the template itself fails with "Incompatible package 'apacite'").
 - `tikz`, `float` and `caption` are added for the diagrams.
+- Layout matched to the department's sample capstone report: 11pt font, single spacing, 2.5 cm margins, standard heading sizes, and chapters that start directly with a numbered heading ("1 Introduction") instead of a separate "Chapter 1" title.
 - `chapter5.tex` was in the template but not included in `main.tex`; it is included now.
 - Following the instructions in `main.tex`: internal and external members are added to the Approval page, the approval is written in the third person, and every chapter ends with a Summary.

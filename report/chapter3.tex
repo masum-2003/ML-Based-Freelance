@@ -1,7 +1,3 @@
-\begin{center}
-    \section*{\fontsize{20}{20}\selectfont Chapter 3}
-\end{center}
-\vspace{10mm}
 \section{System Analysis and Design}
 
 CreativeHut follows a three-tier client--server architecture (Figure \ref{fig:architecture}). The presentation tier is a React single-page application (SPA) that talks to a REST API. The application tier is a FastAPI service organised into routers (HTTP endpoints), services (business rules), repositories (database access) and an ML package. The data tier is a PostgreSQL database accessed through the SQLAlchemy ORM. External services provide payments (SSLCommerz), image hosting (Cloudinary) and email (SMTP). The ML package does not use a separate server: it reads a consistent, read-only snapshot of the database, trains its models in memory within a few seconds, caches them, and retrains automatically whenever relevant data changes (for example a new proposal, review, report or admin decision).

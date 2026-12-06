@@ -1,4 +1,4 @@
-\documentclass{article}
+\documentclass[11pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage{setspace}
 \usepackage[export]{adjustbox}
@@ -28,11 +28,7 @@
 \addbibresource{ref.bib} %Import the bibliography file
 %%%%%%%%%%%%%%%%
 
-\sectionfont{\fontsize{16}{16}\selectfont}
-\subsectionfont{\fontsize{14}{14}\selectfont}
-\subsubsectionfont{\fontsize{14}{14}\selectfont}
-\paragraphfont{\fontsize{12}{12}\selectfont}
-\subparagraphfont{\fontsize{12}{12}\selectfont}
+% Heading sizes: standard article sizes (section \Large, subsection \large)
 
 
 \usepackage{hyperref}
@@ -44,10 +40,10 @@
     urlcolor=black
 }
 
-\usepackage[a4paper,left=3cm,right=3cm,top=3cm,bottom=2.5cm]{geometry}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
 \setlength{\emergencystretch}{3em} % avoid lines running into the margin
 \begin{document}
-\doublespacing
+\singlespacing
 \input{cover_page}
 
 % \tableofcontents
