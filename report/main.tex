@@ -45,7 +45,20 @@
 }
 
 \usepackage[a4paper,left=3cm,right=3cm,top=3cm,bottom=2.5cm]{geometry}
-\setlength{\emergencystretch}{3em} % avoid lines running into the margin
+\setlength{\emergencystretch}{3em}
+% Figures: place them at the top of pages and allow them on text pages, so that
+% pages are not left half empty; a page holding only figures starts at the top.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother % avoid lines running into the margin
 % Body text size (11pt). Declared once in the front matter and kept for the chapters.
 \newcommand{\bodysize}{\fontsize{10.95}{13.6}\selectfont}
 % Title printed above a diagram (the figure name stays below it as the caption)
