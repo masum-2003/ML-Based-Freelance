@@ -45,8 +45,12 @@ Tools & Visual Studio Code, Git and GitHub, pgAdmin 4, Playwright (UI testing) \
 \end{enumerate}
 On start-up the backend creates missing tables and adds missing columns automatically, so an existing database can be upgraded without data loss.
 
+The source code is organised in two folders. \texttt{backend/app} contains the FastAPI application: \texttt{routers/} (one file per group of endpoints), \texttt{services/} (business rules), \texttt{repositories/} (database queries), \texttt{models/} (the SQLAlchemy tables), \texttt{schemas/} (the Pydantic request and response models), \texttt{ml/} (the machine learning code), \texttt{core/} (configuration, security and dependencies) and \texttt{data/} (the skill-test question bank). \texttt{frontend/src} contains the React application: \texttt{pages/} (one folder per role), \texttt{components/} (shared elements such as the 3D globe, the report form and the dashboard widgets), \texttt{layout/} (the dashboard frame with the sidebar), \texttt{router/}, \texttt{providers/} (authentication) and \texttt{lib/} (the API client and helpers). The demonstration data is created by the seed scripts in the backend folder.
+
 \subsection{App Implementation}
 The application has a public website and three role-based dashboards. Every dashboard page shares a sidebar, an animated page header with breadcrumbs, and a subtle animated background.
+
+Every page loads its data from the REST API through a shared Axios client that adds the user's token to each request. Lists and cards appear with short animations, success and error messages are shown in dialogs, and a brief confetti animation marks important moments such as posting a job, submitting a bid, passing a skill test or accepting a proposal. The layout adapts to the screen width, so the same pages work on a phone, a tablet and a desktop computer.
 
 \paragraph{Public website.} The home page (Figure \ref{fig:home}) introduces the platform with an interactive 3D ``talent globe'' rendered with WebGL: arcs of light travel between hubs to represent bids and payments, and the preview cards tilt in 3D with the mouse. A rotating 3D carousel presents the service categories (Figure \ref{fig:carousel}). Users sign in or register as a buyer or freelancer (Figure \ref{fig:login}).
 
@@ -245,6 +249,8 @@ The application has a public website and three role-based dashboards. Every dash
 \subsection{Database Details}
 The database contains twelve tables (Table \ref{tab:tables}); their relationships are shown in Figure \ref{fig:er}. The API exposes more than sixty REST endpoints, grouped by router in Table \ref{tab:api}. Interactive documentation is generated automatically at \texttt{/docs}.
 
+Data integrity is enforced at two levels. In the database, primary keys, foreign keys and unique constraints prevent orphaned or duplicated records, such as two reviews for the same proposal. In the API, Pydantic schemas validate every request (for example, a report description must contain at least 20 characters), and the services check business rules that the database cannot express, such as one bid per freelancer per job or a sufficient wallet balance before a bid is accepted. Passwords are stored only as bcrypt hashes, and password-reset links contain a random token that expires.
+
 \begin{table}[htbp]
 \caption{Database tables}
 \label{tab:tables}
@@ -344,7 +350,9 @@ Hand-written demo reports (16) & 1.000 & -- & -- & -- \\
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.62\textwidth]{image/results/confusion_matrix.png}
+\diagtitle{Confusion matrix of the report classifier on unseen sentence templates}
+\includegraphics[width=0.8\textwidth]{image/results/confusion_matrix.png}
+\vspace{2mm}
 \caption{Confusion matrix of the report classifier on unseen sentence templates.}
 \label{fig:cm}
 \explain{The confusion matrix compares the true report type (rows) with the type predicted by the classifier (columns) for 480 complaint texts, 120 of each type, when whole sentence templates are held out during testing. Numbers on the diagonal (dark green) are correct predictions and all other cells are mistakes. Harassment is recognised best (114 of 120 correct), followed by Payment Scam (101 of 120), Fake Account (90 of 120) and Fake Job (89 of 120). The largest mistakes are Fake Account texts predicted as Fake Job (24) and Fake Job texts predicted as Payment Scam (18) or Fake Account (12). These types share words such as ``fee'', ``pay'' and ``fake'', so some overlap is expected. Overall, 394 of 480 texts (82.1\%) are classified correctly.}
@@ -377,7 +385,9 @@ Report count only (baseline) & 0.768 & 0.762 & 0.715 & 0.610 & 0.658 \\
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.62\textwidth]{image/results/roc_risk.png}
+\diagtitle{ROC curves of the report risk models}
+\includegraphics[width=0.8\textwidth]{image/results/roc_risk.png}
+\vspace{2mm}
 \caption{ROC curves of the report risk models.}
 \label{fig:roc}
 \explain{An ROC curve shows how well a model separates fraud from non-fraud at every possible decision threshold: the horizontal axis is the false positive rate (honest users wrongly flagged) and the vertical axis is the true positive rate (frauds correctly caught). A perfect model reaches the top-left corner, while the dashed diagonal line is the result of random guessing. The three models that use all 18 features (XGBoost, Random Forest and Logistic Regression) almost touch the top-left corner, with an area under the curve (AUC) of about 1.00 on the synthetic data. The coral curve, which uses only the number of reports, stays much closer to the diagonal (AUC 0.77). This shows that counting complaints alone misses many frauds or flags many honest users.}
@@ -385,7 +395,9 @@ Report count only (baseline) & 0.768 & 0.762 & 0.715 & 0.610 & 0.658 \\
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.8\textwidth]{image/results/model_comparison.png}
+\diagtitle{Metric comparison of the risk models and the complaint-count baseline}
+\includegraphics[width=\textwidth]{image/results/model_comparison.png}
+\vspace{2mm}
 \caption{Metric comparison of the risk models and the complaint-count baseline.}
 \label{fig:cmp}
 \explain{The bar chart compares four metrics for each model: ROC-AUC (green), precision (blue), recall (purple) and F1-score (orange), all measured with 5-fold cross-validation. XGBoost, Random Forest and Logistic Regression all score close to 1.0 on every metric because the synthetic training data is well separated. The \textit{Count only} model, which uses only the number of reports, is clearly weaker: ROC-AUC 0.77, precision 0.72, recall 0.61 and F1 0.66. Its low recall means that it misses about four out of every ten frauds, mainly those who have only a few complaints so far.}
@@ -393,7 +405,9 @@ Report count only (baseline) & 0.768 & 0.762 & 0.715 & 0.610 & 0.658 \\
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.66\textwidth]{image/results/feature_importance.png}
+\diagtitle{Feature importance of the XGBoost report risk model}
+\includegraphics[width=0.88\textwidth]{image/results/feature_importance.png}
+\vspace{2mm}
 \caption{Feature importance of the XGBoost report risk model.}
 \label{fig:importance}
 \explain{Feature importance shows how much each feature contributes to the decisions of the XGBoost risk model (the share of the total gain from the splits that use it). The message spam score is by far the most important feature (about 0.54), followed by the account's profile fraud score (about 0.10), the number of previously confirmed reports (about 0.07), the number of completed jobs, the account age, the reports in the last seven days and the job posting frequency. The total number of reports and the number of different reporters have almost no importance, which confirms that the model does not simply count complaints. The very high weight of the spam score reflects how the synthetic bootstrap data was generated, so this ranking must be checked again once enough real, admin-verified labels are available.}
@@ -432,7 +446,9 @@ Farhan Rahman & 1 & 0 & 82 & 0 & 17 (low) & Dismiss \\
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.8\textwidth]{image/results/demo_risk.png}
+\diagtitle{Number of reports versus ML risk score for each reported user}
+\includegraphics[width=\textwidth]{image/results/demo_risk.png}
+\vspace{2mm}
 \caption{Number of reports versus ML risk score for each reported user.}
 \label{fig:demorisk}
 \explain{For each reported user in the demonstration data, the grey bar shows how many reports the user received (left axis) and the coloured bar shows the ML risk score (right axis); coral bars are high risk and green bars are low risk. Quick Earn BD has the most reports (6) and the highest risk (99). Karim Traders has three reports but almost the same risk (98) because an earlier report was already confirmed and his messages contain scam phrases. Rafi Star has only one report but is still high risk (74) because the account-level detector found a review farm. Nusrat Jahan also has three reports but a low risk (29) because the complaints look coordinated and her history is clean. Sumaiya Akter, Tanvir Hasan and Farhan Rahman each have one report and low risk (17--18). The chart shows that the risk score does not follow the number of reports.}
@@ -447,6 +463,8 @@ Farhan Rahman & 1 & 0 & 82 & 0 & 17 (low) & Dismiss \\
 \end{figure}
 
 \paragraph{Other models.} The account-level fraud detector reached a ROC-AUC of 1.000 and an F1 of 0.984 in 5-fold cross-validation on its 860 bootstrap accounts, and it ranks the three seeded suspicious accounts at 93--98 while all normal users score 9--16. The proposal-ranking model reached a ROC-AUC of 0.731 on its 1,500 prior samples. This lower value is expected, because those samples are drawn with random outcomes from an expert prior, just as real hiring decisions are uncertain; the model's purpose is to order proposals sensibly, and it starts learning from real accept/reject decisions as soon as they exist.
+
+\paragraph{Discussion.} Taken together, the results support the main design decisions of the project. First, explainable classical models are sufficient for the decisions CreativeHut supports: they train in seconds, run on an ordinary CPU and give reasons that users can check. Second, the grouped hold-out and the baseline comparison show why evaluation must be designed carefully; an ordinary random split made the classifier look perfect, and a model that only counts complaints would have treated an honest, mass-reported freelancer as a scammer. Third, the demonstration queue shows that the combination of three models and explainable signals produces an order that matches human judgement on clear cases. The main open question is how well the models will perform on real data, which can only be answered after enough reports have been decided by administrators.
 
 \paragraph{Functional testing.} The main workflows were tested end to end through the API and in the browser with Playwright. Table \ref{tab:tests} lists representative test cases; all of them passed.
 
@@ -492,5 +510,7 @@ Farhan Rahman & 1 & 0 & 82 & 0 & 17 (low) & Dismiss \\
 \subsection{Comparison with Other Existing Applications}
 Compared with the platforms studied in Chapter 2 (Table \ref{tab:existing}), CreativeHut offers several features that are either missing or hidden elsewhere. Buyers see an explained ``\% Match'' instead of an unexplained ordering. Freelancers can see competing bids, as on Freelancer.com, and also receive job recommendations with the skills they should highlight or learn. Skills must be verified by a test before they are listed. Most importantly, user reports are analysed by three ML models whose output is fully visible to the administrator: the risk score, the model scores, the predicted report type and the signals that raise or lower the risk. The administrator's decision is used as the training label, never the number of complaints. On the other hand, the large platforms offer features that CreativeHut does not yet have, such as hourly contracts with time tracking, escrow milestones, dispute mediation and mobile apps, and they operate at a scale where real labelled data is plentiful.
 
+CreativeHut also differs in how it treats the people affected by its decisions. Reporters can follow the status of their reports, reported users are judged on evidence rather than on the number of complaints, and every suspension can be reviewed and lifted by an administrator. These choices make the platform more transparent, at the cost of revealing some of the logic behind its fraud tools; because the final decision always rests with an administrator, we consider this trade-off acceptable for a platform of this size.
+
 \subsection*{Summary}
-This chapter described the environment and the implementation of CreativeHut, its main screens and its database. The evaluation showed that the report classifier generalises to unseen sentence structures with 82.1\% accuracy, that the full risk model clearly outperforms a complaint-count baseline (ROC-AUC 0.999 versus 0.768 on bootstrap data), and that on the demonstration data the system ranks genuine scams first while recognising coordinated false reports. All representative functional tests passed. The chapter ended with a comparison with existing applications.
+This chapter described the environment and the implementation of CreativeHut, its main screens and its database. The evaluation showed that the report classifier generalises to unseen sentence structures with 82.1\% accuracy, that the full risk model clearly outperforms a complaint-count baseline (ROC-AUC 0.999 versus 0.768 on bootstrap data), and that on the demonstration data the system ranks genuine scams first while recognising coordinated false reports. All representative functional tests passed. The chapter ended with a comparison with existing applications. The results also showed the importance of careful evaluation: random splits overstated the performance of the classifier, and only a comparison with a simple baseline revealed how unreliable complaint counting is. Real-world performance will be measured as administrators resolve real reports.

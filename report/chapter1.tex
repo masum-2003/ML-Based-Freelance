@@ -8,6 +8,10 @@ Online freelancing has changed the way people find work. A designer in Dhaka can
 
 This project, \textit{CreativeHut}, is a full-stack freelancing marketplace designed for Bangladeshi freelancers and clients. Besides the usual features of a marketplace (posting jobs, publishing gigs, bidding, messaging, a wallet and payments), it uses machine learning (ML) at the points where users and administrators have to make a judgement. ML recommends jobs and freelancers, ranks proposals by their predicted chance of success, detects suspicious accounts, and analyses user complaints so that the administrator knows which reports to investigate first. A short skill test makes sure that the skills shown on a profile are not just self-declared. Throughout the system, ML gives recommendations and explanations, while people keep the final decision.
 
+The platform supports three roles. \textit{Buyers} post projects and hire freelancers; \textit{freelancers} publish services, bid on projects and build a verified profile; and \textit{administrators} keep the marketplace safe by reviewing suspicious accounts, user reports and payout requests. Every role has its own dashboard, and the server checks the user's role on every request. Money moves through an in-app wallet in Bangladeshi Taka (BDT): buyers top up their wallet through the SSLCommerz payment gateway, and when a buyer accepts a bid the amount is transferred automatically to the freelancer's wallet.
+
+A guiding principle of the project is that machine learning should support human judgement, not replace it. Every ML output in CreativeHut comes with an explanation that a non-technical user can understand, such as ``covers 4 of 4 required skills'', ``bid is far below your budget'' or ``near-identical complaints from reporters with rejected reports''. When a model is uncertain or wrong, users and administrators can see why and decide differently. Because the platform is new, the models also had to work from the first day, before any real data existed; Chapter 3 explains how synthetic bootstrap data and admin-verified labels are combined to solve this cold-start problem.
+
 \subsection{Problem Statement}
 Existing general-purpose marketplaces leave three important decisions almost entirely to the users:
 \begin{itemize}
@@ -17,10 +21,14 @@ Existing general-purpose marketplaces leave three important decisions almost ent
 \end{itemize}
 The problem addressed in this project is to build a working marketplace that supports these decisions with explainable ML, so that buyers find suitable freelancers faster, freelancers bid more effectively, and administrators handle fraud reports in order of real risk.
 
+These problems are connected. If buyers cannot judge proposals, they tend to choose the cheapest bid, which rewards scammers who underprice their offers to win work. If skills cannot be trusted, buyers rely only on ratings, which can be inflated by fake reviews. And if fraud reports are handled slowly or unfairly, honest users lose trust in the platform while scammers continue to operate. A useful solution must therefore address matching, skill verification and fraud handling together, and it must keep every decision transparent enough for users to accept it.
+
 \subsection{Problem Background}
 Recommender systems have long been used to match users with items. Content-based methods compare the text of items and user profiles, for example with TF-IDF weighting \cite{salton1988term, lops2011content}, while hybrid systems combine several signals to overcome the weaknesses of each one \cite{burke2002hybrid}. In freelancing, a freelancer's past performance and reputation strongly influence whether they are hired \cite{kokkodis2016reputation, resnick2000reputation}.
 
 Fraud and abuse are a well-known problem on platforms that rely on user-generated content. Research on opinion spam and fake reviewer groups has shown that fraudulent behaviour leaves patterns in text, timing and relationships between accounts \cite{jindal2008opinion, mukherjee2012spotting}. Anomaly detection methods such as the Isolation Forest can find unusual behaviour without labelled data \cite{liu2008isolation, chandola2009anomaly}, while supervised gradient-boosted trees such as XGBoost learn from verified examples \cite{chen2016xgboost}. In Bangladesh, payments through mobile financial services and requests to move a conversation to WhatsApp are common, and scammers frequently exploit them. A marketplace for this context therefore needs fraud signals that understand local payment and contact patterns, including messages written in ``Banglish'' (Bangla written with English letters).
+
+Two further challenges shape the design of the system. The first is the \textit{cold-start problem}: a new marketplace has no history of hires or verified fraud cases from which a model could learn, so purely data-driven methods cannot be used on the first day. The second is \textit{explainability}: decisions that affect people's income and reputation must be explainable. This favours models such as logistic regression and tree ensembles, whose outputs can be broken down into understandable factors, combined with transparent rules that produce human-readable reasons.
 
 \subsection{Objectives}
 The main objectives of this project are:
@@ -34,11 +42,17 @@ The main objectives of this project are:
     \item To provide a modern, responsive and animated user interface, together with a wallet connected to a local payment gateway.
  \end{itemize}
 
+Together, these objectives aim at a platform that is useful to each of its users from the first day and that becomes more accurate as real buyers, freelancers and administrators use it. Each objective is evaluated later in the report: the implementation of every feature is shown in Chapter 4, together with the evaluation of the ML models and the functional tests.
+
 \subsection{Motivations}
 Many students and young professionals in Bangladesh start their careers through freelancing, and many small businesses look for affordable local talent. The same difficulties come up repeatedly in freelancing communities: clients cannot tell good proposals from copy-pasted ones, newcomers cannot prove their skills, and scams that ask for ``advance payment'' or a ``registration fee'' are common. We were motivated to build a marketplace that tackles these problems directly, and to show how machine learning can be used responsibly: to rank, explain and recommend, rather than to make automatic decisions about people.
 
+There was also a technical motivation. Many ML projects stop at training a model on a fixed dataset and reporting its accuracy. We wanted to build a complete product in which the models are trained inside a running application, receive live data, explain their outputs on real screens, and improve from the decisions of real users. This required solving practical problems that a stand-alone experiment does not face, such as retraining after every relevant change, avoiding label leakage, and presenting probabilities in a way that buyers and administrators can act on.
+
 \subsection{Significance of the Project}
 The project is significant in several ways. For buyers, ranked proposals with a ``\% Match'' score and short explanations reduce the time needed to choose a freelancer. For freelancers, job recommendations, visible competing bids and verified skill badges help them compete fairly. For administrators, an ML-prioritised report queue directs limited moderation time to the riskiest cases first, and the explanations make it easier to justify each decision. Because the administrator's decisions become training labels, the system improves as it is used. Finally, the project demonstrates a practical cold-start strategy: models start from carefully designed synthetic data and gradually learn from real, verified outcomes.
+
+The project is also significant from an academic point of view. It shows that classical, lightweight machine learning methods (TF-IDF, logistic regression, Isolation Forest and gradient-boosted trees) can deliver useful and explainable decision support without large datasets or expensive hardware, which makes the approach practical for small platforms and startups. The evaluation also highlights an often-overlooked point: a moderation model trained on the number of complaints can be unfair to honest users, so its labels must come from verified outcomes.
 
 \subsection{Project Contribution}
 The main contributions of this project are:
@@ -53,8 +67,10 @@ The main contributions of this project are:
     \item A responsive interface with 3D and motion design (a WebGL globe, 3D carousels and animated dashboards).
 \end{itemize}
 
+All of these contributions are implemented in the same working application. They are available through the web interface and through documented REST endpoints, so the complete workflow, from posting a project to resolving a fraud report, can be demonstrated end to end.
+
 \subsection{Project Organization}
 The rest of this report is organised as follows. Chapter 2 reviews existing freelancing platforms and related research, and analyses their limitations. Chapter 3 presents the system analysis and design, including the architecture, ER and UML diagrams, requirements, data and the ML algorithms. Chapter 4 describes the implementation, the database, the user interface and the evaluation of the ML models, and compares CreativeHut with existing applications. Chapter 5 discusses standards, social impact, ethics, challenges, constraints and the project timeline. Chapter 6 concludes the report with limitations and future work.
 
 \subsection*{Summary}
-This chapter introduced the problem of making informed decisions on freelancing marketplaces: choosing freelancers, trusting skills and handling fraud reports. It explained the background, objectives and motivation of CreativeHut, highlighted its significance and contributions, and outlined the organisation of the report.
+This chapter introduced the problem of making informed decisions on freelancing marketplaces: choosing freelancers, trusting skills and handling fraud reports. It explained the background, objectives and motivation of CreativeHut, highlighted its significance and contributions, and outlined the organisation of the report. It also explained the guiding principle of the project, that machine learning should rank, recommend and explain while people keep the final decision, and the two challenges that shaped the design: the cold start of a new platform and the need for explainable results. The next chapter reviews existing platforms and research that informed the design of CreativeHut.

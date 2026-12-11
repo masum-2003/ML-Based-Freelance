@@ -15,8 +15,14 @@ A software product is shaped not only by its features but also by the standards 
     \item \textbf{Energy and resource efficiency.} The models are small, train in seconds on a normal CPU and are cached; the 3D scene is loaded only on the home page and pauses when it is not visible. No GPU or paid cloud service is needed.
 \end{itemize}
 
+Sustainability also means that the project can be maintained after it is handed over. The repository includes a setup guide, a demonstration guide that explains each ML feature, automatically generated API documentation and seed scripts that recreate the demonstration data on any machine. The backend adds new database columns automatically on start-up, so the database can evolve without manual migration steps.
+
 \subsection{Impacts on Society }
 CreativeHut can help freelancers in Bangladesh, especially students and newcomers, to find suitable work and to prove their skills through verified tests rather than unverifiable claims. Visible competing bids make pricing more transparent. Buyers, including small local businesses, can hire with more confidence because proposals are ranked and explained. By surfacing payment scams, fake job offers and fake accounts early, the platform protects users who might otherwise lose money, and a BDT wallet connected to a local gateway lowers the barrier for people who do not use international payment services.
+
+The platform can also support digital inclusion. Freelancers who are just starting out often find it hard to win their first job on large international platforms, where established profiles with many reviews dominate the results. In CreativeHut, a newcomer can prove their skills through tests and see what competitors are bidding, which gives them a fairer chance to compete on the quality of their proposal. Small local businesses benefit as well, because they can hire nearby talent and pay in Taka without international payment methods.
+
+Like any automated system, CreativeHut can also have negative effects if it is misused. A fraud model that wrongly flags an honest user could damage that user's income and reputation. The project limits this risk in three ways: the model only ranks and explains, an administrator makes every decision, and the risk model is trained on verified outcomes, not on the number of complaints, so coordinated false reports do not automatically harm the target.
 
 \subsection{Ethics}
 \begin{itemize}
@@ -27,6 +33,8 @@ CreativeHut can help freelancers in Bangladesh, especially students and newcomer
     \item \textbf{Honest evaluation.} We report that our models are evaluated mostly on synthetic data and that real-world performance must be confirmed as verified labels accumulate.
 \end{itemize}
 
+These principles follow general data protection ideas such as data minimisation and purpose limitation: the models use only data that is already needed to run the marketplace, and the data is used only to support decisions on the platform. Synthetic data was used instead of collecting personal data from external sources.
+
 \subsection{Challenges}
 \begin{itemize}
     \item \textbf{Cold start.} A new platform has no labelled fraud cases or hiring history. We addressed this with carefully designed synthetic archetypes whose influence fades as real labels are added.
@@ -35,6 +43,8 @@ CreativeHut can help freelancers in Bangladesh, especially students and newcomer
     \item \textbf{Explainability.} Turning model outputs into short, correct explanations (for example ``Covers 4/4 required skills'') took more effort than training the models.
     \item \textbf{Performance of rich UI.} The 3D and motion design had to remain smooth on ordinary laptops, which required lazy loading, pausing off-screen animation and avoiding layout problems with fixed-position dialogs.
 \end{itemize}
+
+Most of these challenges were addressed through iteration. Each ML feature was first built with simple rules, then replaced by a model once its features were clear, and finally given explanations and tested in the user interface. Seeding the database with realistic demonstration accounts, including suspicious ones, made it possible to check every feature visually and to discover problems early.
 
 \subsection{Constraints}
 \begin{itemize}
@@ -45,16 +55,22 @@ CreativeHut can help freelancers in Bangladesh, especially students and newcomer
     \item \textbf{Time constraints.} The project had to be completed within one academic term, which limited features such as mobile apps and hourly contracts.
 \end{itemize}
 
+Within these constraints the project focused on depth rather than breadth: instead of adding many marketplace features, it concentrated on doing a few important decisions (matching, ranking, skill verification and fraud handling) well and explaining them clearly.
+
 \subsection{Timeline and Gantt Chart}
 The project was planned over 24 weeks, as shown in Figure \ref{fig:gantt}. Requirement analysis and design were followed by the core marketplace, the bidding workflow and payments; the ML features were developed next, followed by skill verification, the fraud reporting system and the UI design, with testing, evaluation and the report at the end.
 
+The main milestones of the plan were: (1) requirements and design completed (week 5); (2) core marketplace with authentication, jobs, gigs and the wallet (week 9); (3) dashboards, bidding and payments (week 13); (4) matching, proposal ranking and fraud detection models (week 17); (5) skill verification and the fraud reporting system with the ML review queue (week 20); (6) user interface completed and testing finished (week 22); and (7) final report and presentation (week 24). Tasks that did not depend on each other, such as the backend and the frontend dashboards, were carried out in parallel.
+
 \begin{figure}[htbp]
 \centering
+\diagtitle{Project timeline (Gantt chart)}
 \includegraphics[width=\textwidth]{image/results/gantt.png}
+\vspace{2mm}
 \caption{Project timeline (Gantt chart).}
 \label{fig:gantt}
 \explain{The Gantt chart shows the 24-week project plan; each bar is a task and its length is the planned duration. The project started with requirement analysis and the literature review (weeks 1--3), followed by system and database design (weeks 3--5). The backend core (authentication, jobs, gigs and wallet) was built in weeks 5--9 while the frontend dashboards were developed in weeks 6--11. The bidding and proposal workflow followed in weeks 10--11, and messaging and SSLCommerz payments in weeks 11--13. The ML work came next: matching and proposal ranking (weeks 12--15) and fraud detection (weeks 15--17). Skill verification tests were added in weeks 17--18, the fraud reporting system with the ML review queue in weeks 18--20, and the UI/UX design with 3D animations in weeks 19--21. Testing and evaluation took place in weeks 20--22, and the report and presentation were prepared in weeks 22--24. Overlapping bars show tasks that ran in parallel.}
 \end{figure}
 
 \subsection*{Summary}
-This chapter discussed the standards CreativeHut follows, its positive impact on freelancers and clients in Bangladesh, the ethical principles behind its ML features (human control, fairness, transparency and privacy), the challenges and constraints of the project, and its timeline.
+This chapter discussed the standards CreativeHut follows, its positive impact on freelancers and clients in Bangladesh, the ethical principles behind its ML features (human control, fairness, transparency and privacy), the challenges and constraints of the project, and its timeline. The discussion showed that the project was built with maintainability, fairness and transparency in mind, that its main risks are addressed by keeping people in control of every important decision, and that the work was completed within the time, budget and data constraints of an undergraduate project.
