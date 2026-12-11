@@ -48,8 +48,10 @@
 \setlength{\emergencystretch}{3em} % avoid lines running into the margin
 % Body text size (11pt). Declared once in the front matter and kept for the chapters.
 \newcommand{\bodysize}{\fontsize{10.95}{13.6}\selectfont}
+% Explanation printed under a screenshot or table (inside the float, so it stays with it)
+\newcommand{\explain}[1]{\par\vspace{2mm}\noindent\begin{minipage}{\linewidth}\bodysize\setlength{\parindent}{0pt}#1\end{minipage}}
 \begin{document}
-\doublespacing
+\onehalfspacing
 \input{cover_page}
 
 % \tableofcontents

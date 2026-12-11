@@ -33,6 +33,7 @@ Tools & Visual Studio Code, Git and GitHub, pgAdmin 4, Playwright (UI testing) \
 \hline
 \end{tabularx}
 \end{center}
+\explain{The table lists the main technologies of each layer: the React and TypeScript frontend, the FastAPI backend, the machine-learning libraries, the database, the external services and the development tools.}
 \end{table}
 
 \noindent The system is set up in four steps:
@@ -54,6 +55,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/01_home_hero.jpg}
 \caption{Home page with the 3D talent globe and animated preview cards.}
 \label{fig:home}
+\explain{The home page is the first screen a visitor sees. The headline word changes automatically (Talent, Developer, Designer, Writer, Marketer), and the \textit{Get Started} and \textit{Learn More} buttons lead to registration and to the About page. On the right, a 3D globe rendered with WebGL shows freelancers and clients as glowing dots, and arcs of light represent bids and payments. In front of it, preview cards (a new project with incoming bids, a ``92\% Match'' score, a live notification and a review) tilt in 3D with the mouse.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -61,6 +63,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/02_home_carousel.jpg}
 \caption{3D carousel of service categories on the home page.}
 \label{fig:carousel}
+\explain{This section presents the main service categories (for example Content Writing, Digital Marketing and Graphic Design) as cards arranged on a ring that rotates in 3D. Hovering over the ring pauses it so the user can read a card. The next section, \textit{How It Works}, starts below.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -68,6 +71,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/03_login.jpg}
 \caption{Sign-in page.}
 \label{fig:login}
+\explain{The sign-in page has two halves. The left panel welcomes the user and lists four key features of the platform: bidding on projects, the ``\% Match'' ranking, verified skills and secure wallet payments. The right side contains the sign-in form with email and password, a \textit{Forgot password?} link and a link to create a new account.}
 \end{figure}
 
 \paragraph{Buyer dashboard and bidding.} The buyer dashboard (Figure \ref{fig:buyerdash}) summarises the wallet balance, projects, bids received and top freelancers, lists projects with their bid counts, and shows projects by category. A buyer posts a project with a budget range, deadline and required skills (Figure \ref{fig:postjob}); the bids received on each project appear below the form (Figure \ref{fig:bids}).
@@ -77,6 +81,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/05_buyer_dashboard.jpg}
 \caption{Buyer dashboard.}
 \label{fig:buyerdash}
+\explain{The buyer dashboard gives an overview of the buyer's activity. The banner greets the buyer, shows rotating tips and offers the two main actions, \textit{Post a New Job} and \textit{Find Freelancers}. The four cards show the wallet balance, the number of projects posted, the bids received and the number of top freelancers. Below, \textit{My Projects} lists each project with the number of bids it has received, while the right column shows projects by category and upcoming deadlines.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -84,6 +89,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/06_post_job.jpg}
 \caption{Posting a project with budget, deadline and skills.}
 \label{fig:postjob}
+\explain{A buyer describes a new project in this form: the job title, category, budget type (fixed or hourly), budget range in BDT, deadline, required skills and a detailed description. The budget range is later used by the proposal-ranking model to check whether each bid fits the buyer's budget.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -91,6 +97,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/07_post_job_bids.jpg}
 \caption{Projects and the bids received on each (bid amount, delivery time and proposal).}
 \label{fig:bids}
+\explain{Below the posting form, \textit{Your Projects \& Bids} lists every project the buyer has posted with its budget, deadline, skills and description. Under each project, the bids received so far are shown: the freelancer's name, the bid status, the bid amount, the delivery time and the freelancer's proposal.}
 \end{figure}
 
 \paragraph{Proposal ranking.} In \textit{My Projects} the buyer opens the proposals of a project. They are ordered by the predicted probability of a successful hire and shown as ``\% Match''. The best proposal is marked as ``Top pick'', and each card lists its strengths and concerns, for example ``Covers 4/4 required skills'' or ``Bid is far below your budget'' (Figure \ref{fig:ranked}). The buyer can accept or reject a proposal; on acceptance the bid amount is transferred from the buyer's wallet to the freelancer's wallet.
@@ -100,6 +107,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/10_ranked_proposals.jpg}
 \caption{Proposals ranked by predicted success, with highlights and concerns.}
 \label{fig:ranked}
+\explain{When a buyer opens the proposals of a project, they are ordered by the ML model's predicted probability of a successful hire, shown as ``\% Match''. The highest-ranked proposal is marked \textit{Top pick}. Each card shows the bid amount and delivery time, the main strengths and concerns found by the model, the freelancer's proposal, and the \textit{Accept} and \textit{Reject} buttons. A proposal from an account flagged by fraud detection receives a very low score.}
 \end{figure}
 
 \paragraph{Freelancer dashboard, recommendations and bidding.} Freelancers see recommended jobs with a match score (Figure \ref{fig:freedash}) and can browse all jobs sorted by best match with suggested searches (Figure \ref{fig:browse}). Opening a job explains why it matches and which skills are missing (Figure \ref{fig:jobmodal}). Before bidding, the freelancer sees the project details and every current bid, with the lowest and average bid amounts (Figure \ref{fig:submit}).
@@ -109,6 +117,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/11_freelancer_dashboard.jpg}
 \caption{Freelancer dashboard with recommended jobs.}
 \label{fig:freedash}
+\explain{The freelancer dashboard shows the wallet balance, the number of gigs and the number of available jobs. \textit{Recommended for You} lists jobs chosen by the matching model, each with its match percentage and a short reason. \textit{My Gigs} lists the freelancer's own services with their prices.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -116,6 +125,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/12_browse_jobs.jpg}
 \caption{Browse Jobs with match scores and suggested searches.}
 \label{fig:browse}
+\explain{\textit{Browse Jobs} lists all open projects. The chips at the top are search terms suggested from the freelancer's profile, and \textit{Recommended for you} highlights the best matches. Each job card shows a match badge, the category, the required skills, the budget and the deadline. Jobs can be sorted by best match or by date.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -123,6 +133,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/13_job_modal.jpg}
 \caption{Job details explaining the match and the skills to highlight or learn.}
 \label{fig:jobmodal}
+\explain{Opening a job shows its full details. The box \textit{Why this matches you} explains the match score, for example how many required skills the freelancer covers and their rating, and lists the skills the freelancer should highlight or learn. Below are the description, the required skills, the \textit{Apply to this Job} button, and a link to report the job if something is wrong with it.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -130,6 +141,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/14_submit_proposal.jpg}
 \caption{Submitting a bid after seeing the current bids.}
 \label{fig:submit}
+\explain{Before submitting a bid, the freelancer sees the project details (budget, deadline, skills and description) and all current bids. The lowest and the average bid are shown at the top, and each bid shows the freelancer's name, bid amount, delivery time and proposal. This helps the freelancer price their own bid. The proposal form follows below.}
 \end{figure}
 
 \paragraph{Skill verification.} In \textit{My Skills} a freelancer chooses a skill and a level and takes a ten-question test (Figure \ref{fig:skilltest}). The progress bar fills as questions are answered. The skill is added with a ``Test passed'' badge only if the server confirms at least eight correct answers.
@@ -139,6 +151,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/16_skill_test.jpg}
 \caption{A skill test (answers are graded on the server).}
 \label{fig:skilltest}
+\explain{To add a skill, a freelancer must pass a ten-question multiple-choice test. The header shows the skill, the chosen level and the pass mark (at least 8 correct answers), and the progress bar fills as questions are answered (here 4 of 10). The questions and options are shuffled on the server, and the correct answers are never sent to the browser.}
 \end{figure}
 
 \paragraph{Wallet and messaging.} The wallet (Figure \ref{fig:wallet}) shows the balance as an animated card, supports SSLCommerz deposits and withdrawals, and lists every transaction. Users chat in \textit{Messages}, where a \textit{Report} button is available in each conversation (Figure \ref{fig:messages}).
@@ -148,6 +161,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/09_buyer_wallet.jpg}
 \caption{Wallet with balance, deposit and transaction history.}
 \label{fig:wallet}
+\explain{The wallet shows the available balance on an animated card. Buyers can add money through the SSLCommerz payment gateway (minimum 10 BDT), and the panel on the right explains how payments work: when a buyer accepts a proposal, the bid amount is transferred automatically to the freelancer. \textit{Transaction History} lists every deposit, payment, earning and withdrawal.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -155,6 +169,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/17_messages_report.jpg}
 \caption{Messages, with the Report button in the conversation header.}
 \label{fig:messages}
+\explain{\textit{Messages} shows the user's conversations on the left and the selected chat on the right. In this example the freelancer has received a message from Karim Traders asking for a registration fee via bKash, a typical fake-job scam. The \textit{Report} button in the top-right corner of the chat opens the report form.}
 \end{figure}
 
 \paragraph{Reporting a user.} The report form (Figure \ref{fig:reportform}) asks for the type of problem, a description of at least twenty characters and optional evidence. While the user types, the report classifier suggests a type, for example ``Sounds like Fake Job''. Users follow their reports in \textit{My Reports}, which shows the status (Submitted, Under review, Resolved) and the outcome (Figure \ref{fig:myreports}).
@@ -164,6 +179,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.55\textwidth]{image/screens/18_report_form.jpg}
 \caption{Report form with a live ML suggestion of the report type.}
 \label{fig:reportform}
+\explain{The report form asks what happened. The user selects one of five types (Payment Scam, Fake Account, Fake Job, Harassment or Other), describes the problem in at least 20 characters, and may add evidence such as screenshot links or phone numbers. While the user types, the report classifier predicts the type; if its prediction differs from the selected type, a suggestion such as ``Sounds like Fake Job'' appears under the text box. Here the selected type, Fake Job, already matches the description.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -171,6 +187,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/19_my_reports.jpg}
 \caption{My Reports: status tracker of the reports a user has filed.}
 \label{fig:myreports}
+\explain{\textit{My Reports} lets a user follow the reports they have filed. The cards at the top count the reports filed, those waiting for review and those where action was taken. Each report shows the reported user, its type and description, and a three-step tracker: Submitted, Under review and Resolved. When a report is resolved, the outcome (no violation found, user warned or account suspended) is shown.}
 \end{figure}
 
 \paragraph{Admin panel.} The admin dashboard (Figure \ref{fig:admindash}) shows the user mix and projects by category, with shortcuts to every admin tool. \textit{Fraud Detection} (Figure \ref{fig:fraud}) lists every account with its risk score, the scores of the three models and the reasons; the admin can record a fraud or legit verdict. \textit{User Reports} (Figure \ref{fig:queue}) shows the report queue ranked by ML risk, with the pipeline and the models in use. Opening a report shows the ML analysis: the Fraud Risk Score, the three model scores and the predicted report type (Figure \ref{fig:analysis}); the detected signals and the features used by the model (Figure \ref{fig:signals}); and the decision panel, where the ML suggestion is marked as ``ML pick'' but the admin chooses to dismiss, warn or suspend (Figure \ref{fig:decision}).
@@ -180,6 +197,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/20_admin_dashboard.jpg}
 \caption{Admin dashboard.}
 \label{fig:admindash}
+\explain{The admin dashboard summarises the platform: total users, buyers, freelancers and projects. The donut chart shows the mix of buyers, freelancers and admins, and the bar chart shows projects by category. The banner buttons open \textit{Review Reports}, \textit{Fraud Detection} and \textit{Payout Requests}, and the quick actions at the bottom open the other admin tools.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -187,6 +205,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/21_fraud_detection.jpg}
 \caption{Account-level fraud detection.}
 \label{fig:fraud}
+\explain{\textit{Fraud Detection} scores every account. The cards at the top count high, medium and low-risk accounts and confirmed frauds. Each row shows an account's risk score with a coloured bar and the reasons found, for example scam phrases, copy-pasted proposals or bursts of reviews. The admin records a verdict with \textit{Fraud} or \textit{Legit}, and the verdict becomes a training label for the model. The three seeded suspicious accounts appear at the top.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -194,6 +213,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.95\textwidth]{image/screens/22_admin_reports.jpg}
 \caption{User report queue ranked by ML risk.}
 \label{fig:queue}
+\explain{\textit{User Reports} is the admin's review queue. The summary cards count open, under-investigation, high-risk, resolved reports and suspended users. The dark panel explains the ML pipeline and the three models in use. Below, reports are sorted by their ML risk score, so the most urgent ones come first; each row shows the score, the reported user, the risk level, the report type and the top signals.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -203,12 +223,14 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=\textwidth]{image/screens/23_report_analysis.jpg}
 \caption{ML analysis of a report.}
 \label{fig:analysis}
+\explain{Opening a report shows the reported user, the reporter with their credibility, and the complaint with its evidence. The ML analysis shows the Fraud Risk Score on a gauge (here 99/100, \textit{High Risk -- Review Required}), the scores of the three models (XGBoost, Isolation Forest and the rule signals), and the probability of each report type predicted by the classifier.}
 \end{minipage}\hfill
 \begin{minipage}{0.48\textwidth}
 \centering
 \includegraphics[width=\textwidth]{image/screens/24_report_signals.jpg}
 \caption{Detected signals and model features.}
 \label{fig:signals}
+\explain{\textit{Detected Signals} explains the score. Red items raise the risk, for example repeated payment complaints, scam language and a one-day-old account; green items lower it. Below, \textit{Features used by the model} lists the values the risk model received, such as total reports, account age, completed jobs and reporter credibility.}
 \end{minipage}
 \end{figure}
 
@@ -217,6 +239,7 @@ The application has a public website and three role-based dashboards. Every dash
 \includegraphics[width=0.55\textwidth]{image/screens/25_report_decision.jpg}
 \caption{Admin decision panel: the ML suggestion is marked, the admin decides.}
 \label{fig:decision}
+\explain{The bottom of the report lists the other reports against the same user and the \textit{Admin Decision} panel. A note reminds the admin that ML only gives a recommendation. The admin can confirm the report type, add an internal note and choose \textit{Dismiss}, \textit{Warn} or \textit{Suspend}; the option suggested by the model is marked \textit{ML pick}, but the final decision is the admin's.}
 \end{figure}
 
 \subsection{Database Details}
@@ -254,6 +277,7 @@ user\_reports & Fraud reports, their status, the admin's action and the verified
 \hline
 \end{tabularx}
 \end{center}
+\explain{The database has twelve tables. Each row gives the table name and what it stores; the relationships between the tables are shown in the ER diagram in Figure \ref{fig:er}.}
 \end{table}
 
 \begin{table}[htbp]
@@ -284,6 +308,7 @@ user\_reports & Fraud reports, their status, the admin's action and the verified
 \hline
 \end{tabularx}
 \end{center}
+\explain{The REST API is organised into groups of endpoints. Each row names a group and gives examples of what it provides, from authentication and bidding to the report review endpoints used by the admin.}
 \end{table}
 
 \subsection{Model Evaluation and Result Analysis}
@@ -314,6 +339,7 @@ Hand-written demo reports (16) & 1.000 & -- & -- & -- \\
 \hline
 \end{tabularx}
 \end{center}
+\explain{The first row looks perfect only because similar sentences appear in both training and test data. The grouped hold-out, which tests on sentence patterns the model has never seen, is the realistic result: 82.1\% accuracy. Adding character $n$-grams improves it by 4.8 points over word features alone, and all 16 hand-written demonstration reports are classified correctly.}
 \end{table}
 
 \begin{figure}[htbp]
@@ -345,6 +371,7 @@ Report count only (baseline) & 0.768 & 0.762 & 0.715 & 0.610 & 0.658 \\
 \hline
 \end{tabularx}
 \end{center}
+\explain{All three models that use the eighteen features score almost perfectly on the synthetic bootstrap data, so these values should be read as an upper bound. The key comparison is the last row: a model that only counts complaints reaches a ROC-AUC of just 0.768 and an F1 of 0.658, which shows that the number of complaints alone is not a reliable sign of fraud.}
 \end{table}
 
 \begin{figure}[htbp]
@@ -396,6 +423,7 @@ Farhan Rahman & 1 & 0 & 82 & 0 & 17 (low) & Dismiss \\
 \hline
 \end{tabularx}
 \end{center}
+\explain{For each reported user in the demonstration data, the table shows the number of reports, the three model scores, the final risk score with its level, and the suggested action. Genuine scams (Quick Earn BD and Karim Traders) rank highest, while Nusrat Jahan, despite three reports, is rated low risk because her reports look coordinated.}
 \end{table}
 
 \begin{figure}[htbp]
@@ -410,6 +438,7 @@ Farhan Rahman & 1 & 0 & 82 & 0 & 17 (low) & Dismiss \\
 \includegraphics[width=0.6\textwidth]{image/screens/26_brigade_case.jpg}
 \caption{A coordinated group of false reports recognised as low risk, with the signals that lower the risk.}
 \label{fig:brigade}
+\explain{This example shows Nusrat Jahan, who received three payment-scam reports. The model rates her as \textit{Low Risk -- Likely Safe}. The red signals (three reports from different users within 24 hours) are outweighed by the green ones: an established account with completed jobs, and near-identical complaints from reporters whose earlier reports were rejected, flagged as possible coordinated reporting.}
 \end{figure}
 
 \paragraph{Other models.} The account-level fraud detector reached a ROC-AUC of 1.000 and an F1 of 0.984 in 5-fold cross-validation on its 860 bootstrap accounts, and it ranks the three seeded suspicious accounts at 93--98 while all normal users score 9--16. The proposal-ranking model reached a ROC-AUC of 0.731 on its 1,500 prior samples. This lower value is expected, because those samples are drawn with random outcomes from an expert prior, just as real hiring decisions are uncertain; the model's purpose is to order proposals sensibly, and it starts learning from real accept/reject decisions as soon as they exist.
@@ -452,6 +481,7 @@ Farhan Rahman & 1 & 0 & 82 & 0 & 17 (low) & Dismiss \\
 \hline
 \end{tabularx}
 \end{center}
+\explain{Each row is a functional test: the action tested, the expected behaviour (with the HTTP status code where relevant) and the result. All twelve tests passed, covering bidding, skill tests, reporting, access control, suspension and the user interface.}
 \end{table}
 
 \subsection{Comparison with Other Existing Applications}

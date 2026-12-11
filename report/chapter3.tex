@@ -231,6 +231,7 @@ FR15 & Manage users, projects and payout requests; view platform statistics & Ad
 \hline
 \end{tabularx}
 \end{center}
+\explain{Each row is one functional requirement with its identifier and the actor who uses it. FR1--FR11 cover the marketplace (accounts, projects, bidding, recommendations, payments, skills and messaging), and FR12--FR15 cover reporting, fraud detection and administration.}
 \end{table}
 
 \paragraph{Non-functional requirements.}
@@ -268,6 +269,7 @@ External services & SSLCommerz sandbox, optional Cloudinary and SMTP \\
 \hline
 \end{tabularx}
 \end{center}
+\explain{These are the minimum hardware and software needed to run CreativeHut for development or demonstration. No GPU or paid service is required; the external services can run in sandbox mode.}
 \end{table}
 
 \subsubsection{Data Collection and Preprocessing}
@@ -299,6 +301,7 @@ Report risk model & 500 legitimate + 300 fraud synthetic rows + admin decisions 
 \hline
 \end{tabularx}
 \end{center}
+\explain{For each ML model, the table shows the data it is trained on and the label it predicts. Every model starts from synthetic samples and learns from real, admin-verified examples, which receive a much larger weight (shown in brackets) so that real data gradually dominates.}
 \end{table}
 
 \subsubsection{Feature Engineering}
@@ -342,6 +345,7 @@ Profile fraud score & Output of the account-level fraud detector \\
 \hline
 \end{tabularx}
 \end{center}
+\explain{These eighteen features describe a reported user. They cover the complaints themselves (how many, from whom, how similar), the user's history on the platform (account age, jobs, transactions, earlier violations) and the credibility of the reporters. The risk model combines them to estimate how likely the user really is fraudulent.}
 \end{table}
 
 \subsection{Analysis}
