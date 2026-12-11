@@ -39,6 +39,7 @@ CreativeHut follows a three-tier client--server architecture (Figure \ref{fig:ar
 \end{tikzpicture}
 \caption{Three-tier architecture of CreativeHut.}
 \label{fig:architecture}
+\explain{The diagram shows the three layers of CreativeHut, each drawn as a dashed box. The \textbf{presentation tier} at the top is the React 19 and TypeScript single-page application, built with Vite and styled with Tailwind CSS, Framer Motion and three.js; it contains the three role-based dashboards for buyers, freelancers and admins. The double arrow labelled \textit{HTTPS / JSON (Axios)} shows that the browser talks to the server only through JSON requests over HTTPS. The \textbf{application tier} is the FastAPI REST API. Each request passes through a router (the HTTP endpoint), a service (the business rules) and a repository (the database queries), and protected requests are checked with a JWT token. The three orange boxes are the ML modules that live inside the same server: matching and proposal ranking, fraud detection (XGBoost and Isolation Forest), and report analysis (NLP classifier and risk model). The \textbf{data tier} at the bottom contains the PostgreSQL database, accessed through the SQLAlchemy ORM, and the external services: SSLCommerz for payments, Cloudinary for images and SMTP for email. The arrows between the tiers are two-way because data is both read and written.}
 \end{figure}
 
 \subsection{ER/UML Diagram}
@@ -82,6 +83,7 @@ CreativeHut follows a three-tier client--server architecture (Figure \ref{fig:ar
 \end{tikzpicture}
 \caption{Entity Relationship diagram of the main tables.}
 \label{fig:er}
+\explain{Each box is a database table: the coloured header is the table name and the lower part lists its main columns, where \textit{PK} marks the primary key and \textit{FK} a foreign key. The numbers on the lines give the cardinality of each relationship. The \textbf{users} table is at the centre because every other entity belongs to a user. One user (a buyer) can post many \textbf{jobs} (1--N); one job receives many \textbf{proposals} (1--N), and one user (a freelancer) can send many proposals (1--N). An accepted proposal can have at most one \textbf{review} (1--0..1). A user has exactly one \textbf{wallet} (1--1), and one wallet has many \textbf{wallet\_transactions} (1--N). A user can publish many \textbf{gigs}, send many \textbf{messages}, take many \textbf{skill\_attempts} and file or receive many \textbf{user\_reports} (all 1--N). \textbf{Courses} and users have a many-to-many relationship that is stored in the \textbf{enrollments} table (one course has many enrolments, and one user has many enrolments). The \textit{user\_reports} table also stores the admin's action and the verified outcome (\textit{confirmed}), which is used as the training label of the risk model.}
 \end{figure}
 
 \paragraph{Use case diagram.} Figure \ref{fig:usecase} summarises what each actor can do. Buyers and freelancers share messaging, wallet and reporting, while the administrator manages users, payouts, fraud detection and the report review queue.
@@ -124,6 +126,7 @@ CreativeHut follows a three-tier client--server architecture (Figure \ref{fig:ar
 \end{tikzpicture}
 \caption{Use case diagram.}
 \label{fig:usecase}
+\explain{The diagram shows the three actors (Buyer, Freelancer and Admin) and what each of them can do inside the CreativeHut system boundary (the dashed box). The green use cases at the top belong only to the buyer: posting a job with a budget, viewing the ML-ranked proposals, accepting or rejecting a bid and paying, finding freelancers, and rating a hired freelancer. The orange use cases in the middle are shared by buyers and freelancers: messaging other users, depositing or withdrawing money, and reporting a user. The green use cases at the bottom belong only to the freelancer: browsing recommended jobs, submitting a bid after seeing the other bids, passing a skill test and creating gigs. The blue use cases on the right belong to the admin: managing users, reviewing fraud detection results, reviewing the ML-ranked report queue, deciding to dismiss, warn or suspend, and processing payout requests. Each line connects an actor to a use case that the actor can perform.}
 \end{figure}
 
 \paragraph{Activity diagram of the bidding workflow.} Figure \ref{fig:activity} shows how a project moves from posting to payment. The buyer posts a project; freelancers open it, see the current bids (with the lowest and average bid) and submit their own bid; the buyer views the bids ranked by the ML model and accepts one; on acceptance the bid amount moves from the buyer's wallet to the freelancer's wallet, and after delivery the buyer can rate the freelancer, which feeds back into the models.
@@ -153,6 +156,7 @@ CreativeHut follows a three-tier client--server architecture (Figure \ref{fig:ar
 \end{tikzpicture}
 \caption{Activity diagram of the bidding and hiring workflow.}
 \label{fig:activity}
+\explain{The diagram follows a project from start (black dot) to finish (circled dot). First the buyer posts a project with a budget, deadline and required skills. A freelancer finds it in Browse Jobs, opens it and sees all current bids together with the lowest and the average bid. The freelancer then submits a bid with an amount, delivery time and proposal. The buyer views all bids ordered by the ML ``\% Match'' score. At the decision diamond the buyer chooses whether to accept a bid. If not, that proposal is marked as rejected. If yes, the bid amount is transferred automatically from the buyer's wallet to the freelancer's wallet. After the work is delivered the buyer rates the freelancer from one to five stars; the rating is stored and later improves the matching, ranking and fraud models.}
 \end{figure}
 
 \paragraph{ML pipeline for fraud reports.} Figure \ref{fig:pipeline} shows how a user report is processed. The pipeline follows the design \textit{User Reports $\rightarrow$ Data Collection $\rightarrow$ Feature Extraction $\rightarrow$ ML Model $\rightarrow$ Fraud Risk Prediction $\rightarrow$ Admin Dashboard $\rightarrow$ Admin Investigation $\rightarrow$ Final Action}, and the admin's final action is fed back as a training label.
@@ -183,6 +187,7 @@ CreativeHut follows a three-tier client--server architecture (Figure \ref{fig:ar
 \end{tikzpicture}
 \caption{ML pipeline of the fraud reporting and admin review system.}
 \label{fig:pipeline}
+\explain{The diagram shows how a user report is processed from top to bottom. (1) A buyer or freelancer submits a \textbf{report} with its type, description and evidence. (2) The system \textbf{collects data} about the reported user: earlier reports, jobs, proposals, messages and wallet history. (3) \textbf{Feature extraction} turns this data into 18 behavioural and text features. (4) Three \textbf{ML models} run in parallel (orange boxes): the TF-IDF and Logistic Regression classifier predicts the type of report, the Isolation Forest measures how unusual the user's activity is, and XGBoost predicts the probability that the user is really fraudulent. (5) Their outputs are combined into a \textbf{risk score} from 0 to 100, a risk level and a list of detected signals. (6) The \textbf{admin dashboard} shows the report queue sorted by this score. (7) The admin \textbf{investigates} the report and (8) takes the \textbf{final action}: dismiss, warn or suspend. The dashed red arrow shows the feedback loop: the admin's verified decision is stored as a training label and the risk model is retrained, so the system learns from real decisions rather than from the number of complaints.}
 \end{figure}
 
 \subsection{Software Project Requirement}
@@ -231,7 +236,7 @@ FR15 & Manage users, projects and payout requests; view platform statistics & Ad
 \hline
 \end{tabularx}
 \end{center}
-\explain{Each row is one functional requirement with its identifier and the actor who uses it. FR1--FR11 cover the marketplace (accounts, projects, bidding, recommendations, payments, skills and messaging), and FR12--FR15 cover reporting, fraud detection and administration.}
+\explain{The table lists the fifteen functional requirements, that is, what the system must allow each actor to do. \textbf{FR1} covers accounts for all users (registration, email verification, sign-in and password reset). \textbf{FR2--FR3} let buyers post projects with a budget, deadline and skills and see the bids on each project. \textbf{FR4--FR5} let freelancers browse jobs with an ML match score and see the existing bids before submitting their own (only one bid per job). \textbf{FR6--FR8} let buyers view the ML-ranked proposals, accept or reject them, pay through the wallet and rate the hired freelancer. \textbf{FR9} requires freelancers to pass a ten-question test (at least 8 correct, with a five-minute wait after a failure) before a skill is added. \textbf{FR10--FR11} cover gigs, freelancer search and messaging. \textbf{FR12} lets buyers and freelancers report another user and follow the report's status. \textbf{FR13--FR15} are the admin functions: reviewing fraud detection, reviewing the ML-ranked report queue with the dismiss, warn and suspend decisions, and managing users, projects and payouts.}
 \end{table}
 
 \paragraph{Non-functional requirements.}
@@ -269,7 +274,7 @@ External services & SSLCommerz sandbox, optional Cloudinary and SMTP \\
 \hline
 \end{tabularx}
 \end{center}
-\explain{These are the minimum hardware and software needed to run CreativeHut for development or demonstration. No GPU or paid service is required; the external services can run in sandbox mode.}
+\explain{The table gives the minimum environment needed to run the project. A normal dual-core computer with 4 GB of RAM is enough to run it, and 8 GB is recommended for development because the backend, the frontend development server and the database run at the same time. The system works on Windows 10/11, macOS and Linux. It needs Python 3.12 or newer for the backend, Node.js 18 or newer for the frontend and PostgreSQL 15 or newer as the database. Any modern browser with WebGL support (Chrome, Edge or Firefox) can display the application, including the 3D home page. The only external services are the SSLCommerz sandbox for test payments and, optionally, Cloudinary for image hosting and an SMTP server for email; without them the system stores images locally and accounts can be verified manually.}
 \end{table}
 
 \subsubsection{Data Collection and Preprocessing}
@@ -301,7 +306,7 @@ Report risk model & 500 legitimate + 300 fraud synthetic rows + admin decisions 
 \hline
 \end{tabularx}
 \end{center}
-\explain{For each ML model, the table shows the data it is trained on and the label it predicts. Every model starts from synthetic samples and learns from real, admin-verified examples, which receive a much larger weight (shown in brackets) so that real data gradually dominates.}
+\explain{The table shows what each of the four ML models learns from and what it predicts. The \textbf{proposal-ranking} model starts from 1,500 synthetic proposals and adds every real proposal that has been accepted or rejected, with a weight of 4; it predicts whether a proposal will be accepted. The \textbf{account fraud detector} learns from 600 legitimate and 260 scam synthetic accounts plus the admin's fraud/legit verdicts, which have a weight of 25. The \textbf{report classifier} learns from 480 synthetic complaint texts written in English and Banglish plus the report types confirmed by admins (weight 5), and predicts one of four report types. The \textbf{report risk model} learns from 500 legitimate and 300 fraud synthetic rows plus the admins' decisions on real reports (weight 20); a report resolved with \textit{warn} or \textit{suspend} counts as confirmed fraud and \textit{dismiss} as not fraud. The large weights make real, verified examples count much more than synthetic ones, so the models move towards real platform behaviour as labels accumulate.}
 \end{table}
 
 \subsubsection{Feature Engineering}
@@ -345,7 +350,7 @@ Profile fraud score & Output of the account-level fraud detector \\
 \hline
 \end{tabularx}
 \end{center}
-\explain{These eighteen features describe a reported user. They cover the complaints themselves (how many, from whom, how similar), the user's history on the platform (account age, jobs, transactions, earlier violations) and the credibility of the reporters. The risk model combines them to estimate how likely the user really is fraudulent.}
+\explain{The table lists the 18 features that describe a reported user, grouped by meaning. The first group describes the \textbf{complaints}: the total number of reports, how many different users filed them, how many arrived in the last seven days, and the largest number within any 24 hours (a sudden burst). The second group describes the user's \textbf{moderation history}: how many earlier reports an admin confirmed or dismissed, and whether the user already has a warning or suspension. The third group describes the user's \textbf{activity on the platform}: account age, job posting and proposal frequency, completed jobs and wallet transactions. The fourth group contains \textbf{behavioural and text signals}: the message spam score, how similar the complaints are to each other, and the share of complaints that are about payments. The last features measure \textbf{trust}: the credibility of the reporters, the number of look-alike accounts that share a phone number or a near-identical email name, and the fraud score of the account-level detector. Together they let the model judge the evidence instead of only counting complaints.}
 \end{table}
 
 \subsection{Analysis}

@@ -33,7 +33,7 @@ Tools & Visual Studio Code, Git and GitHub, pgAdmin 4, Playwright (UI testing) \
 \hline
 \end{tabularx}
 \end{center}
-\explain{The table lists the main technologies of each layer: the React and TypeScript frontend, the FastAPI backend, the machine-learning libraries, the database, the external services and the development tools.}
+\explain{The table lists the technologies used in each layer of the system. The \textbf{frontend} is written in React 19 and TypeScript and built with Vite 6; Tailwind CSS 4 handles styling, React Router 7 the page navigation, TanStack Query and Axios the communication with the API, Framer Motion the animations, three.js the 3D globe, Swiper the testimonial slider and SweetAlert2 the dialogs. The \textbf{backend} uses Python with the FastAPI framework, served by Uvicorn, with Pydantic for data validation, SQLAlchemy as the ORM, python-jose for JWT tokens and bcrypt for password hashing. The \textbf{machine learning} models use scikit-learn (TF-IDF, Logistic Regression and Isolation Forest), XGBoost and NumPy. The \textbf{database} is PostgreSQL, while SQLite was used for automated tests. The \textbf{external services} are SSLCommerz, Cloudinary and SMTP email, and the \textbf{tools} used during development were Visual Studio Code, Git and GitHub, pgAdmin 4 and Playwright for browser testing.}
 \end{table}
 
 \noindent The system is set up in four steps:
@@ -277,7 +277,7 @@ user\_reports & Fraud reports, their status, the admin's action and the verified
 \hline
 \end{tabularx}
 \end{center}
-\explain{The database has twelve tables. Each row gives the table name and what it stores; the relationships between the tables are shown in the ER diagram in Figure \ref{fig:er}.}
+\explain{The table describes the twelve database tables. \textbf{users} stores every account (buyer, freelancer or admin) with its profile, email verification, fraud label, number of warnings and suspension status. \textbf{jobs} stores the projects posted by buyers, and \textbf{proposals} stores the bids with their amount, delivery time, cover letter and status (pending, accepted or rejected). \textbf{reviews} keeps one rating for each accepted proposal. \textbf{gigs} stores the services that freelancers offer, and \textbf{messages} stores conversations together with their read status. \textbf{wallets} holds one balance per user, and \textbf{wallet\_transactions} records every deposit, payment, earning and withdrawal. \textbf{courses} and \textbf{enrollments} store the course catalogue and who has enrolled. \textbf{skill\_attempts} records every skill test with its score and result, and \textbf{user\_reports} stores fraud reports with their status, the admin's action and the verified outcome. The relationships between the tables are shown in the ER diagram in Figure \ref{fig:er}.}
 \end{table}
 
 \begin{table}[htbp]
@@ -308,7 +308,7 @@ user\_reports & Fraud reports, their status, the admin's action and the verified
 \hline
 \end{tabularx}
 \end{center}
-\explain{The REST API is organised into groups of endpoints. Each row names a group and gives examples of what it provides, from authentication and bidding to the report review endpoints used by the admin.}
+\explain{The REST API is divided into groups of endpoints, each served by its own router. \textbf{/auth} handles registration, sign-in, the current user, email verification and password reset. \textbf{/jobs} and \textbf{/proposals} let buyers post jobs and freelancers place bids, return the bids of a job (also ranked by the ML model), and accept or reject a bid. \textbf{/recommendations} returns recommended jobs for a freelancer and recommended freelancers for a job. \textbf{/skills} lists the available tests, starts a test without revealing the answers, grades the submitted answers and returns verified skills. \textbf{/wallet} returns the balance and transactions, starts an SSLCommerz deposit, receives its callbacks and handles withdrawals. \textbf{/messages}, \textbf{/reviews} and \textbf{/gigs} cover conversations, ratings and gig management. \textbf{/reports} lets users file a report, get a live suggestion of its type and see their own reports, while \textbf{/admin/reports} gives the admin the ranked queue, the ML analysis of a report, investigation, decisions and lifting a suspension. \textbf{/admin/fraud} provides the account risk overview and the fraud/legit verdicts.}
 \end{table}
 
 \subsection{Model Evaluation and Result Analysis}
@@ -339,7 +339,7 @@ Hand-written demo reports (16) & 1.000 & -- & -- & -- \\
 \hline
 \end{tabularx}
 \end{center}
-\explain{The first row looks perfect only because similar sentences appear in both training and test data. The grouped hold-out, which tests on sentence patterns the model has never seen, is the realistic result: 82.1\% accuracy. Adding character $n$-grams improves it by 4.8 points over word features alone, and all 16 hand-written demonstration reports are classified correctly.}
+\explain{The table reports four settings for the report classifier; accuracy is the share of correct predictions, and precision, recall and F1 are averaged over the four report types. In \textbf{stratified 5-fold cross-validation} the scores are a perfect 1.000, but this is misleading because variants of the same sentence template appear in both the training and the test data. The \textbf{grouped hold-out} is stricter: whole sentence templates are kept out of training, so the model is tested on sentence structures it has never seen. In this realistic setting, the combination of word and character TF-IDF reaches an accuracy of 0.821 and an F1 of 0.820. With word features alone the accuracy drops to 0.773, so character $n$-grams add 4.8 points, mainly because they handle spelling variations in informal and Banglish text. Finally, all 16 hand-written demonstration reports were classified correctly.}
 \end{table}
 
 \begin{figure}[htbp]
@@ -347,6 +347,7 @@ Hand-written demo reports (16) & 1.000 & -- & -- & -- \\
 \includegraphics[width=0.62\textwidth]{image/results/confusion_matrix.png}
 \caption{Confusion matrix of the report classifier on unseen sentence templates.}
 \label{fig:cm}
+\explain{The confusion matrix compares the true report type (rows) with the type predicted by the classifier (columns) for 480 complaint texts, 120 of each type, when whole sentence templates are held out during testing. Numbers on the diagonal (dark green) are correct predictions and all other cells are mistakes. Harassment is recognised best (114 of 120 correct), followed by Payment Scam (101 of 120), Fake Account (90 of 120) and Fake Job (89 of 120). The largest mistakes are Fake Account texts predicted as Fake Job (24) and Fake Job texts predicted as Payment Scam (18) or Fake Account (12). These types share words such as ``fee'', ``pay'' and ``fake'', so some overlap is expected. Overall, 394 of 480 texts (82.1\%) are classified correctly.}
 \end{figure}
 
 \paragraph{Fraud risk prediction.} Table \ref{tab:risk} compares XGBoost with Random Forest, logistic regression and a baseline that only uses the number of complaints. On the bootstrap data the three models that use all eighteen features perform almost perfectly, because the synthetic archetypes are well separated. The important result is the baseline: counting complaints alone reaches a ROC-AUC of only 0.768 and an F1 of 0.658. It cannot recognise innocent users who were mass-reported, or real frauds with a single report. Figures \ref{fig:roc} and \ref{fig:cmp} visualise this gap. XGBoost was kept as the production model because gradient-boosted trees capture interactions between features (for example, many reports \textit{and} low reporter credibility) and handle features on different scales, which is expected to matter once real labels replace the synthetic ones. Figure \ref{fig:importance} shows that the model relies on several kinds of evidence instead of a single feature.
@@ -371,7 +372,7 @@ Report count only (baseline) & 0.768 & 0.762 & 0.715 & 0.610 & 0.658 \\
 \hline
 \end{tabularx}
 \end{center}
-\explain{All three models that use the eighteen features score almost perfectly on the synthetic bootstrap data, so these values should be read as an upper bound. The key comparison is the last row: a model that only counts complaints reaches a ROC-AUC of just 0.768 and an F1 of 0.658, which shows that the number of complaints alone is not a reliable sign of fraud.}
+\explain{The table compares four models for predicting whether a reported user is really fraudulent, using 800 bootstrap rows of which 300 are frauds. ROC-AUC measures how well a model ranks frauds above honest users, precision is the share of flagged users who really are frauds, recall is the share of frauds that are caught, and F1 balances precision and recall. \textbf{XGBoost}, the model used in the system, reaches a ROC-AUC of 0.999 and an F1 of 0.990; \textbf{Random Forest} and \textbf{Logistic Regression} with the same 18 features score similarly (F1 0.997). These near-perfect values come from synthetic data and should be seen as an upper bound. The most important row is the \textbf{report count only} baseline, which knows only how many complaints a user received: its ROC-AUC falls to 0.768, its recall to 0.610 and its F1 to 0.658. In other words, it misses about four in ten frauds, which shows that counting complaints is not a reliable way to judge fraud.}
 \end{table}
 
 \begin{figure}[htbp]
@@ -379,6 +380,7 @@ Report count only (baseline) & 0.768 & 0.762 & 0.715 & 0.610 & 0.658 \\
 \includegraphics[width=0.62\textwidth]{image/results/roc_risk.png}
 \caption{ROC curves of the report risk models.}
 \label{fig:roc}
+\explain{An ROC curve shows how well a model separates fraud from non-fraud at every possible decision threshold: the horizontal axis is the false positive rate (honest users wrongly flagged) and the vertical axis is the true positive rate (frauds correctly caught). A perfect model reaches the top-left corner, while the dashed diagonal line is the result of random guessing. The three models that use all 18 features (XGBoost, Random Forest and Logistic Regression) almost touch the top-left corner, with an area under the curve (AUC) of about 1.00 on the synthetic data. The coral curve, which uses only the number of reports, stays much closer to the diagonal (AUC 0.77). This shows that counting complaints alone misses many frauds or flags many honest users.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -386,6 +388,7 @@ Report count only (baseline) & 0.768 & 0.762 & 0.715 & 0.610 & 0.658 \\
 \includegraphics[width=0.8\textwidth]{image/results/model_comparison.png}
 \caption{Metric comparison of the risk models and the complaint-count baseline.}
 \label{fig:cmp}
+\explain{The bar chart compares four metrics for each model: ROC-AUC (green), precision (blue), recall (purple) and F1-score (orange), all measured with 5-fold cross-validation. XGBoost, Random Forest and Logistic Regression all score close to 1.0 on every metric because the synthetic training data is well separated. The \textit{Count only} model, which uses only the number of reports, is clearly weaker: ROC-AUC 0.77, precision 0.72, recall 0.61 and F1 0.66. Its low recall means that it misses about four out of every ten frauds, mainly those who have only a few complaints so far.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -393,6 +396,7 @@ Report count only (baseline) & 0.768 & 0.762 & 0.715 & 0.610 & 0.658 \\
 \includegraphics[width=0.66\textwidth]{image/results/feature_importance.png}
 \caption{Feature importance of the XGBoost report risk model.}
 \label{fig:importance}
+\explain{Feature importance shows how much each feature contributes to the decisions of the XGBoost risk model (the share of the total gain from the splits that use it). The message spam score is by far the most important feature (about 0.54), followed by the account's profile fraud score (about 0.10), the number of previously confirmed reports (about 0.07), the number of completed jobs, the account age, the reports in the last seven days and the job posting frequency. The total number of reports and the number of different reporters have almost no importance, which confirms that the model does not simply count complaints. The very high weight of the spam score reflects how the synthetic bootstrap data was generated, so this ranking must be checked again once enough real, admin-verified labels are available.}
 \end{figure}
 
 \paragraph{Results on the demonstration data.} Table \ref{tab:demo} and Figure \ref{fig:demorisk} show the review queue produced from the demonstration data. Quick Earn BD (six payment-scam complaints, scam language and a one-day-old account) and Karim Traders (fake-job complaints, one already confirmed) receive the highest risk. Rafi Star has only one complaint but is still ranked high because the account-level detector found a review farm. Nusrat Jahan received three complaints, but they are near-identical, come from reporters whose earlier reports were dismissed, and target an established account with completed jobs. The model rates her as low risk (29) and explains this as ``possible coordinated reporting'' (Figure \ref{fig:brigade}). A system that simply counted complaints would have ranked her above Rafi Star.
@@ -423,7 +427,7 @@ Farhan Rahman & 1 & 0 & 82 & 0 & 17 (low) & Dismiss \\
 \hline
 \end{tabularx}
 \end{center}
-\explain{For each reported user in the demonstration data, the table shows the number of reports, the three model scores, the final risk score with its level, and the suggested action. Genuine scams (Quick Earn BD and Karim Traders) rank highest, while Nusrat Jahan, despite three reports, is rated low risk because her reports look coordinated.}
+\explain{The table shows the review queue that the system produced from the demonstration data. For each reported user it gives the number of reports, the three model scores (XGBoost probability, Isolation Forest anomaly score and rule score), the final risk score with its level, and the action suggested to the admin. \textbf{Quick Earn BD} (6 reports, scam language and a one-day-old account) and \textbf{Karim Traders} (fake-job complaints, one already confirmed) get the highest risk, 99 and 98, and the suggestion \textit{Suspend}. \textbf{Rafi Star} has only one report but is also high risk (74) because his account was already flagged as a review farm. \textbf{Nusrat Jahan} has three reports but gets a low risk of 29: the XGBoost score is only 2 because the complaints are near-identical, come from reporters whose earlier reports were rejected, and target an established account. The remaining users, with one report each, are low risk (17--18) and the suggestion is \textit{Dismiss}. The Isolation Forest score is high for every reported user, because being reported at all is unusual; it is therefore useful only together with the other two scores.}
 \end{table}
 
 \begin{figure}[htbp]
@@ -431,6 +435,7 @@ Farhan Rahman & 1 & 0 & 82 & 0 & 17 (low) & Dismiss \\
 \includegraphics[width=0.8\textwidth]{image/results/demo_risk.png}
 \caption{Number of reports versus ML risk score for each reported user.}
 \label{fig:demorisk}
+\explain{For each reported user in the demonstration data, the grey bar shows how many reports the user received (left axis) and the coloured bar shows the ML risk score (right axis); coral bars are high risk and green bars are low risk. Quick Earn BD has the most reports (6) and the highest risk (99). Karim Traders has three reports but almost the same risk (98) because an earlier report was already confirmed and his messages contain scam phrases. Rafi Star has only one report but is still high risk (74) because the account-level detector found a review farm. Nusrat Jahan also has three reports but a low risk (29) because the complaints look coordinated and her history is clean. Sumaiya Akter, Tanvir Hasan and Farhan Rahman each have one report and low risk (17--18). The chart shows that the risk score does not follow the number of reports.}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -481,7 +486,7 @@ Farhan Rahman & 1 & 0 & 82 & 0 & 17 (low) & Dismiss \\
 \hline
 \end{tabularx}
 \end{center}
-\explain{Each row is a functional test: the action tested, the expected behaviour (with the HTTP status code where relevant) and the result. All twelve tests passed, covering bidding, skill tests, reporting, access control, suspension and the user interface.}
+\explain{The table lists twelve end-to-end tests of the main workflows, each with the expected behaviour and the result. Tests 1--2 check \textbf{bidding}: a second bid on the same job is refused with HTTP 409, and a freelancer sees all current bids with the lowest and average amount. Tests 3--6 check \textbf{skill verification}: a passed test adds the skill with a badge, a failed test blocks a retry for five minutes (HTTP 429), a skill cannot be added through the profile API without a test (HTTP 403), and the correct answers are never sent to the browser. Tests 7--9 check \textbf{reporting and access control}: reports that are too short or against oneself are rejected (HTTP 422 or 400), a second open report against the same user is rejected (HTTP 409), and non-admins cannot open the report queue (HTTP 403). Tests 10--11 check \textbf{suspension}: a suspended user cannot sign in, the admin's decision increases the number of training labels, and lifting the suspension restores access. Test 12 checks that dialogs remain correctly positioned after the 3D page transition. All tests passed.}
 \end{table}
 
 \subsection{Comparison with Other Existing Applications}
